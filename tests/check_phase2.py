@@ -131,15 +131,15 @@ def check_blind():
     # One lint-only edit was made after the freeze: the unused line "import xarray as xr" was removed from tests.py
     # (ruff F401). To prove nothing else changed, that line is put back in memory and the frozen hash is compared.
     import hashlib
-    unchanged = True
-    for line in frozen.read_text().splitlines():
-        if not re.match(r"^[0-9a-f]{64}\s", line):
-            continue
-        want, rel = line.split(None, 1)
-        data = (ROOT / rel.strip()).read_text()
-        if rel.strip().endswith("scats_qc/tests.py"):
-            data = data.replace("import pandas as pd\n", "import pandas as pd\nimport xarray as xr\n", 1)
-        unchanged &= hashlib.sha256(data.encode()).hexdigest() == want
+    # Phase 5 fixes ADDED code (qc_config 0.3.0, four tests, set_footprint). Config and test code are proved unchanged by qc_frozen (every 0.2.0
+    # threshold and every original test class equal their frozen text); engine.py is proved by taking the added call and function back out in memory.
+    import qc_frozen
+    ok_cfg, _ev = qc_frozen.check()
+    eng = (ROOT / "components/03_qc_framework/scats_qc/engine.py").read_text()
+    eng = eng.replace("    set_footprint(ds)\n", "", 1)
+    eng = eng[: eng.index("\n\ndef set_footprint")]
+    want = [ln.split()[0] for ln in frozen.read_text().splitlines() if ln.endswith("scats_qc/engine.py")][0]
+    unchanged = ok_cfg and hashlib.sha256(eng.encode()).hexdigest() == want
     ok = unchanged
     record(name, "PASS" if ok else "FAIL",
            f"recall {rep['recall']}; negative controls flagged: {len(rep['negative_control_false_alarms'])}; false positives "

@@ -456,6 +456,33 @@ def test_sst_names_a_box_over_the_limit_before_asking_the_api(pg):
     assert p.locator("svg.chart rect.cell").count() == 0 and not _count_subset_requests(pg, key)
 
 
+def test_sst_reading_stops_at_the_cap_says_so_and_asks_for_no_more_pages(pg):
+    """The page checks a box before asking, so a half-drawn grid cannot happen with an honest estimate. The safeguard behind that check is kept
+    for an estimate that turns out wrong (a finer grid than the page assumed); here the API answer is made to claim 5000 cells, 169 a page."""
+    import json as _json
+    key = "sst_monthly_mean__sst_synthetic_0p25deg_2025q1"
+    pg.login()
+    p = pg.go("sst?key=" + key, "#month").page
+    p.wait_for_selector("svg.chart rect.cell")
+    served = []
+    real = p.evaluate(f"fetch('/products/{key}/subset?bbox=60,8,63,11&time_from=2025-01-01&time_to=2025-01-31&page_size=200', {{credentials: 'same-origin'}}).then(r => r.json())")
+    assert len(real["rows"]) == 169, len(real["rows"])
+
+    def fake(route):
+        n = int(re.search(r"[?&]page=(\d+)", route.request.url).group(1)) if "page=" in route.request.url else 1
+        served.append(n)
+        body = {**real, "rows": real["rows"], "page": n, "truncated": True, "next_page": n + 1, "n_rows_selected": 5000}
+        route.fulfill(status=200, content_type="application/json", body=_json.dumps(body))
+    p.route(re.compile(r".*/products/.*/subset.*"), fake)
+    p.fill("#bbox", "60,8,63,11")
+    p.click("button[type=submit]")
+    until(p, "[...document.querySelectorAll('.result p.notice')].some(n => n.textContent.startsWith('Only the first'))")
+    notice = [t for t in p.locator(".result p.notice").all_inner_texts() if t.startswith("Only the first")]
+    assert notice == ["Only the first 2028 of 5000 cells are drawn. Use a smaller box."], notice
+    assert served == list(range(1, 13))                                                    # pages of 169 cells: 12 of them (2028) pass the cap of 2000; none is asked for after that
+    assert p.locator("svg.chart.bar rect.plot").count() == 1                               # the colour scale has a frame, so its pale end is seen
+
+
 def _count_subset_requests(pg, key):
     return [u for u in pg.urls if f"/products/{key}/subset" in u]
 

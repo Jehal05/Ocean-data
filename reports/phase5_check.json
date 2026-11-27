@@ -1,13 +1,38 @@
 [
  {
-  "check": "qc_config.yaml unchanged since Phase 2",
+  "check": "qc_config.yaml: every 0.2.0 threshold and original QC test unchanged; 0.3.0 equals its recorded hash",
   "status": "PASS",
-  "evidence": "225bc3afe0a0ff0beddd693b22c7b23c2d4994c3bc1f3ebf2ba5268a1c9130f3"
+  "evidence": "0.2.0 sections and the original test code are unchanged; qc_config sha256 660b13e71f4a8ee5de8664bd2bba29e68cc61b3d412b6694a784758a077054a0"
  },
  {
-  "check": "migrations 001-007 unchanged",
+  "check": "migrations 001-007 unchanged (008 and 009 are new files)",
   "status": "PASS",
   "evidence": "changed: []; status: "
+ },
+ {
+  "check": "qc_config.yaml sha256: new value recorded, old value kept as the 'before'",
+  "status": "PASS",
+  "evidence": "before 225bc3afe0a0, now 660b13e71f4a"
+ },
+ {
+  "check": "data/raw/MANIFEST.sha256 compared with the start of the fixes",
+  "status": "PASS",
+  "evidence": "unchanged"
+ },
+ {
+  "check": "data/realistic/MANIFEST.sha256 compared with the start of the fixes",
+  "status": "PASS",
+  "evidence": "changed (the CTD cast-time fix of item 1 changes the CTD files of the realistic set; see the commit message)"
+ },
+ {
+  "check": "Phase 5 fixes unit tests: footprint, the four new QC tests, natural/collateral scoring",
+  "status": "PASS",
+  "evidence": "...........................                                              [100%]"
+ },
+ {
+  "check": "fresh clone: both profiles regenerate to the committed sha256, unit tests pass",
+  "status": "PASS",
+  "evidence": "}"
  },
  {
   "check": "no vendored library, no CDN or other host in any served file",
@@ -17,7 +42,7 @@
  {
   "check": "dashboard logic (Node, hand-computed values)",
   "status": "PASS",
-  "evidence": "# duration_ms 86.057454"
+  "evidence": "# duration_ms 149.949875"
  },
  {
   "check": "static rules: no innerHTML/eval/inline script or style/CDN, no dead exports or declarations",
@@ -32,27 +57,32 @@
  {
   "check": "realistic synthetic data: deterministic, labelled SYNTHETIC, physical sanity, flag-rate bands, no real ids, size and time budget",
   "status": "PASS",
-  "evidence": "..................                                                       [100%]"
+  "evidence": "...................                                                      [100%]"
  },
  {
   "check": "axe-core: no WCAG A/AA violation in any view",
   "status": "PASS",
-  "evidence": "ran in the browser tests: ....                                                                     [100%]"
+  "evidence": "ran in the browser tests: .......                                                                  [100%]"
  },
  {
   "check": "browser tests: login, views, notices, hostile text, CSP, CSRF, a11y (headless Chrome, real stack)",
   "status": "PASS",
-  "evidence": "....                                                                     [100%]"
+  "evidence": ".......                                                                  [100%]"
+ },
+ {
+  "check": "Profile picker and SST box check on the realistic set (keyboard, 360 px, axe, limits named before any request)",
+  "status": "PASS",
+  "evidence": "................                                                         [100%]"
  },
  {
   "check": "realistic data through ingest + QC: every covered injected fault flagged; uncovered ones reported",
   "status": "PASS",
-  "evidence": ".....                                                                    [100%]"
+  "evidence": "......                                                                   [100%]"
  },
  {
-  "check": "mutation check: every dashboard safeguard switched off is noticed",
+  "check": "mutation check: every safeguard switched off is noticed",
   "status": "PASS",
-  "evidence": "exit 0; see reports/phase5_mutation_check.md"
+  "evidence": "exit 0; report reused: 117 mutations, all caught: True; see reports/phase5_mutation_check.md"
  },
  {
   "check": "Phase 1-4 regression (check_phase4.py)",

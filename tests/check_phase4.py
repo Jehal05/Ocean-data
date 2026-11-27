@@ -70,8 +70,8 @@ def main() -> int:
     st = subprocess.run(["git", "status", "--porcelain", "db/init"], capture_output=True, text=True, cwd=ROOT).stdout
     changed = [ln for ln in r.stdout.split() if ln]
     added = [ln[3:] for ln in st.splitlines()]
-    ok = r.returncode == 0 and all(c.endswith(("007_products_access.sql", "008_qc_tests_stuck_drift_offset.sql")) for c in changed) and all(a.endswith(("007_products_access.sql", "008_qc_tests_stuck_drift_offset.sql")) for a in added)   # 007 is the only addition; once committed it shows as "changed" since Phase 3
-    rec("migrations 001-006 and the review API are unchanged since Phase 3 (007 and 008 are additive; QC is checked above)", "PASS" if ok else "FAIL", f"changed: {changed}; db/init status: {added}")
+    ok = r.returncode == 0 and all(c.endswith(("007_products_access.sql", "008_qc_tests_stuck_drift_offset.sql", "009_footprint_excluded_positions.sql")) for c in changed) and all(a.endswith(("007_products_access.sql", "008_qc_tests_stuck_drift_offset.sql", "009_footprint_excluded_positions.sql")) for a in added)   # 007 is the only addition; once committed it shows as "changed" since Phase 3
+    rec("migrations 001-006 and the review API are unchanged since Phase 3 (007, 008 and 009 are additive; QC is checked above)", "PASS" if ok else "FAIL", f"changed: {changed}; db/init status: {added}")
     # ---- unit tests (no database) --------------------------------------------------------------------------------
     pytest_check("products: hand-computed values, good-flag filter (unit)", [U + "test_products.py"])
     pytest_check("access: filters, hostile values, engine, outputs, lazy store (unit)", [U + "test_access.py"])

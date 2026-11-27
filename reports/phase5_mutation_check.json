@@ -201,9 +201,9 @@
    "file": "components/08_visualization_dashboard/dashboard/static/views.js",
    "baseline_passes": true,
    "caught": true,
-   "first_failing_test": "tests/integration/test_dashboard_browser.py::test_sst_stops_at_the_row_cap_says_so_and_asks_for_no_more_pages",
+   "first_failing_test": "tests/integration/test_dashboard_browser.py::test_sst_reading_stops_at_the_cap_says_so_and_asks_for_no_more_pages",
    "guarding_tests": [
-    "tests/integration/test_dashboard_browser.py::test_sst_stops_at_the_row_cap_says_so_and_asks_for_no_more_pages"
+    "tests/integration/test_dashboard_browser.py::test_sst_reading_stops_at_the_cap_says_so_and_asks_for_no_more_pages"
    ]
   },
   {
@@ -211,9 +211,9 @@
    "file": "components/08_visualization_dashboard/dashboard/static/views.js",
    "baseline_passes": true,
    "caught": true,
-   "first_failing_test": "tests/integration/test_dashboard_browser.py::test_sst_stops_at_the_row_cap_says_so_and_asks_for_no_more_pages",
+   "first_failing_test": "tests/integration/test_dashboard_browser.py::test_sst_reading_stops_at_the_cap_says_so_and_asks_for_no_more_pages",
    "guarding_tests": [
-    "tests/integration/test_dashboard_browser.py::test_sst_stops_at_the_row_cap_says_so_and_asks_for_no_more_pages"
+    "tests/integration/test_dashboard_browser.py::test_sst_reading_stops_at_the_cap_says_so_and_asks_for_no_more_pages"
    ]
   },
   {
@@ -302,9 +302,9 @@
    "file": "components/08_visualization_dashboard/dashboard/static/views.js",
    "baseline_passes": true,
    "caught": true,
-   "first_failing_test": "tests/integration/test_dashboard_browser.py::test_sst_stops_at_the_row_cap_says_so_and_asks_for_no_more_pages",
+   "first_failing_test": "tests/integration/test_dashboard_browser.py::test_sst_reading_stops_at_the_cap_says_so_and_asks_for_no_more_pages",
    "guarding_tests": [
-    "tests/integration/test_dashboard_browser.py::test_sst_stops_at_the_row_cap_says_so_and_asks_for_no_more_pages"
+    "tests/integration/test_dashboard_browser.py::test_sst_reading_stops_at_the_cap_says_so_and_asks_for_no_more_pages"
    ]
   },
   {
@@ -817,6 +817,360 @@
    "first_failing_test": "tests/unit/test_realistic_data.py::test_water_masses_and_the_deep_ocean",
    "guarding_tests": [
     "tests/unit/test_realistic_data.py::test_water_masses_and_the_deep_ocean"
+   ]
+  },
+  {
+   "mutation": "scoring: every flag next to a fault is not called collateral",
+   "file": "tests/score_realistic.py",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "tests/unit/test_score_realistic.py::test_a_density_flag_two_levels_away_or_in_another_profile_is_natural",
+   "guarding_tests": [
+    "tests/unit/test_score_realistic.py::test_a_density_flag_two_levels_away_or_in_another_profile_is_natural"
+   ]
+  },
+  {
+   "mutation": "scoring: a flag of any other test is never collateral",
+   "file": "tests/score_realistic.py",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "tests/unit/test_score_realistic.py::test_other_tests_are_never_collateral",
+   "guarding_tests": [
+    "tests/unit/test_score_realistic.py::test_other_tests_are_never_collateral"
+   ]
+  },
+  {
+   "mutation": "realistic data: casts are in time order (no natural monotonic flags)",
+   "file": "components/01_data_sources/realistic_data.py",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "tests/unit/test_realistic_data.py::test_ship_ctd_casts_follow_one_another_in_time",
+   "guarding_tests": [
+    "tests/unit/test_realistic_data.py::test_ship_ctd_casts_follow_one_another_in_time"
+   ]
+  },
+  {
+   "mutation": "footprint: flagged positions are left out",
+   "file": "components/03_qc_framework/scats_qc/engine.py",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "tests/unit/test_footprint.py::test_flagged_positions_do_not_stretch_the_footprint",
+   "guarding_tests": [
+    "tests/unit/test_footprint.py::test_flagged_positions_do_not_stretch_the_footprint",
+    "tests/integration/test_realistic_qc.py::test_argo_footprints_stay_inside_the_ocean_the_floats_were_in"
+   ]
+  },
+  {
+   "mutation": "footprint: flag 3 is left out as well as flag 4",
+   "file": "components/03_qc_framework/scats_qc/engine.py",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "tests/unit/test_footprint.py::test_flag_3_is_excluded_too_and_flag_0_2_are_kept",
+   "guarding_tests": [
+    "tests/unit/test_footprint.py::test_flag_3_is_excluded_too_and_flag_0_2_are_kept"
+   ]
+  },
+  {
+   "mutation": "footprint: no good position gives no footprint, not a box",
+   "file": "components/03_qc_framework/scats_qc/engine.py",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "tests/unit/test_footprint.py::test_every_position_flagged_gives_no_footprint_not_a_zero_box",
+   "guarding_tests": [
+    "tests/unit/test_footprint.py::test_every_position_flagged_gives_no_footprint_not_a_zero_box"
+   ]
+  },
+  {
+   "mutation": "footprint: the number left out is recorded",
+   "file": "components/03_qc_framework/scats_qc/engine.py",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "tests/unit/test_footprint.py::test_flagged_positions_do_not_stretch_the_footprint",
+   "guarding_tests": [
+    "tests/unit/test_footprint.py::test_flagged_positions_do_not_stretch_the_footprint"
+   ]
+  },
+  {
+   "mutation": "footprint note on the map card says how many",
+   "file": "components/08_visualization_dashboard/dashboard/static/logic.js",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "node test: not ok 31 - footprint note: says how many flagged positions the footprint leaves out, nothing when none",
+   "guarding_tests": [
+    "tests/js/logic.test.mjs"
+   ]
+  },
+  {
+   "mutation": "profile: default range is the latest 90 days",
+   "file": "components/08_visualization_dashboard/dashboard/static/logic.js",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "node test: not ok 32 - default range: the latest 90 days of the dataset's own extent, or all of a shorter dataset",
+   "guarding_tests": [
+    "tests/js/logic.test.mjs"
+   ]
+  },
+  {
+   "mutation": "profile: the 366-day limit is named before a request",
+   "file": "components/08_visualization_dashboard/dashboard/static/logic.js",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "node test: not ok 33 - range days count both ends; a range over the limit is named before any request",
+   "guarding_tests": [
+    "tests/js/logic.test.mjs"
+   ]
+  },
+  {
+   "mutation": "profile: the dates are filled in when the view opens",
+   "file": "components/08_visualization_dashboard/dashboard/static/views.js",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "tests/integration/test_profile_sst_realistic_browser.py::test_profile_opens_without_a_413_on_the_latest_90_days_and_says_so",
+   "guarding_tests": [
+    "tests/integration/test_profile_sst_realistic_browser.py::test_profile_opens_without_a_413_on_the_latest_90_days_and_says_so"
+   ]
+  },
+  {
+   "mutation": "profile: the picker type-ahead filters by platform id",
+   "file": "components/08_visualization_dashboard/dashboard/static/logic.js",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "node test: not ok 34 - picker: flagged values counted per profile, type-ahead, grouped by platform, 50 per page",
+   "guarding_tests": [
+    "tests/js/logic.test.mjs"
+   ]
+  },
+  {
+   "mutation": "profile: the picker is cut into pages of 50",
+   "file": "components/08_visualization_dashboard/dashboard/static/logic.js",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "node test: not ok 34 - picker: flagged values counted per profile, type-ahead, grouped by platform, 50 per page",
+   "guarding_tests": [
+    "tests/js/logic.test.mjs"
+   ]
+  },
+  {
+   "mutation": "profile: the picker counts flag 3 as well as flag 4",
+   "file": "components/08_visualization_dashboard/dashboard/static/logic.js",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "node test: not ok 34 - picker: flagged values counted per profile, type-ahead, grouped by platform, 50 per page",
+   "guarding_tests": [
+    "tests/js/logic.test.mjs"
+   ]
+  },
+  {
+   "mutation": "profile: Next moves the list on",
+   "file": "components/08_visualization_dashboard/dashboard/static/views.js",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "tests/integration/test_profile_sst_realistic_browser.py::test_previous_and_next_move_by_50_and_work_from_the_keyboard",
+   "guarding_tests": [
+    "tests/integration/test_profile_sst_realistic_browser.py::test_previous_and_next_move_by_50_and_work_from_the_keyboard"
+   ]
+  },
+  {
+   "mutation": "sst: a box over a limit is refused before the request",
+   "file": "components/08_visualization_dashboard/dashboard/static/logic.js",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "node test: not ok 35 - SST box estimate: cells counted from the grid step, checked against both limits before any request",
+   "guarding_tests": [
+    "tests/js/logic.test.mjs",
+    "tests/integration/test_dashboard_browser.py::test_sst_names_a_box_over_the_limit_before_asking_the_api"
+   ]
+  },
+  {
+   "mutation": "sst: cells are counted from both edges",
+   "file": "components/08_visualization_dashboard/dashboard/static/logic.js",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "node test: not ok 35 - SST box estimate: cells counted from the grid step, checked against both limits before any request",
+   "guarding_tests": [
+    "tests/js/logic.test.mjs"
+   ]
+  },
+  {
+   "mutation": "sst: the small box stays inside the extent",
+   "file": "components/08_visualization_dashboard/dashboard/static/logic.js",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "node test: not ok 36 - SST small box: 4 x 4 degrees, moved to stay inside the extent, never shrunk",
+   "guarding_tests": [
+    "tests/js/logic.test.mjs"
+   ]
+  },
+  {
+   "mutation": "sst: the view stops asking when the box is over a limit",
+   "file": "components/08_visualization_dashboard/dashboard/static/views.js",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "tests/integration/test_dashboard_browser.py::test_sst_names_a_box_over_the_limit_before_asking_the_api",
+   "guarding_tests": [
+    "tests/integration/test_dashboard_browser.py::test_sst_names_a_box_over_the_limit_before_asking_the_api"
+   ]
+  },
+  {
+   "mutation": "sst: Play stops when the box is too big",
+   "file": "components/08_visualization_dashboard/dashboard/static/views.js",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "tests/integration/test_profile_sst_realistic_browser.py::test_play_stops_when_the_box_is_too_big",
+   "guarding_tests": [
+    "tests/integration/test_profile_sst_realistic_browser.py::test_play_stops_when_the_box_is_too_big"
+   ]
+  },
+  {
+   "mutation": "sst: an empty default box moves to the corner and says so",
+   "file": "components/08_visualization_dashboard/dashboard/static/views.js",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "tests/integration/test_dashboard_browser.py::test_sst_moves_an_empty_default_box_to_the_corner_and_says_so",
+   "guarding_tests": [
+    "tests/integration/test_dashboard_browser.py::test_sst_moves_an_empty_default_box_to_the_corner_and_says_so"
+   ]
+  },
+  {
+   "mutation": "sst: the partial-selection notice reflects the last page read",
+   "file": "components/08_visualization_dashboard/dashboard/static/views.js",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "tests/integration/test_profile_sst_realistic_browser.py::test_a_grid_read_over_two_api_pages_is_whole_and_does_not_claim_to_be_partial",
+   "guarding_tests": [
+    "tests/integration/test_profile_sst_realistic_browser.py::test_a_grid_read_over_two_api_pages_is_whole_and_does_not_claim_to_be_partial"
+   ]
+  },
+  {
+   "mutation": "profile: the picker line shows the number of flagged values",
+   "file": "components/08_visualization_dashboard/dashboard/static/logic.js",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "node test: not ok 34 - picker: flagged values counted per profile, type-ahead, grouped by platform, 50 per page",
+   "guarding_tests": [
+    "tests/js/logic.test.mjs",
+    "tests/integration/test_profile_sst_realistic_browser.py::test_the_picker_lists_date_position_and_flagged_count_grouped_by_platform"
+   ]
+  },
+  {
+   "mutation": "QC stuck_value: a run must reach min_run",
+   "file": "components/03_qc_framework/scats_qc/tests.py",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "tests/unit/test_qc_new_tests.py::test_a_mixed_layer_of_identical_rounded_values_shorter_than_the_limit_is_not_stuck",
+   "guarding_tests": [
+    "tests/unit/test_qc_new_tests.py::test_a_mixed_layer_of_identical_rounded_values_shorter_than_the_limit_is_not_stuck"
+   ]
+  },
+  {
+   "mutation": "QC stuck_value: a gap in time ends a run",
+   "file": "components/03_qc_framework/scats_qc/tests.py",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "tests/unit/test_qc_new_tests.py::test_identical_values_either_side_of_a_gap_in_time_are_not_one_run",
+   "guarding_tests": [
+    "tests/unit/test_qc_new_tests.py::test_identical_values_either_side_of_a_gap_in_time_are_not_one_run"
+   ]
+  },
+  {
+   "mutation": "QC stuck_value: a run of fill values is not stuck",
+   "file": "components/03_qc_framework/scats_qc/tests.py",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "tests/unit/test_qc_new_tests.py::test_a_run_of_fill_values_is_missing_not_stuck",
+   "guarding_tests": [
+    "tests/unit/test_qc_new_tests.py::test_a_run_of_fill_values_is_missing_not_stuck"
+   ]
+  },
+  {
+   "mutation": "QC stuck_value: directions are not tested",
+   "file": "components/03_qc_framework/scats_qc/qc_config.yaml",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "tests/unit/test_qc_new_tests.py::test_a_constant_direction_is_not_tested",
+   "guarding_tests": [
+    "tests/unit/test_qc_new_tests.py::test_a_constant_direction_is_not_tested"
+   ]
+  },
+  {
+   "mutation": "QC stuck_value: the flag is on every value but the first",
+   "file": "components/03_qc_framework/scats_qc/tests.py",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "tests/unit/test_qc_new_tests.py::test_a_profile_run_of_exactly_min_run_temperatures_flags_every_value_but_the_first",
+   "guarding_tests": [
+    "tests/unit/test_qc_new_tests.py::test_a_profile_run_of_exactly_min_run_temperatures_flags_every_value_but_the_first"
+   ]
+  },
+  {
+   "mutation": "QC salinity_drift: the threshold",
+   "file": "components/03_qc_framework/scats_qc/qc_config.yaml",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "tests/unit/test_qc_new_tests.py::test_a_drift_smaller_than_the_threshold_is_not_seen",
+   "guarding_tests": [
+    "tests/unit/test_qc_new_tests.py::test_a_drift_smaller_than_the_threshold_is_not_seen",
+    "tests/integration/test_realistic_qc.py::test_the_four_families_that_were_not_covered_before_qc_0_3_0_are_found_and_the_key_has_no_uncovered_fault_left"
+   ]
+  },
+  {
+   "mutation": "QC salinity_drift: persistence needed",
+   "file": "components/03_qc_framework/scats_qc/qc_config.yaml",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "tests/unit/test_qc_new_tests.py::test_one_odd_profile_is_not_a_drift",
+   "guarding_tests": [
+    "tests/unit/test_qc_new_tests.py::test_one_odd_profile_is_not_a_drift"
+   ]
+  },
+  {
+   "mutation": "QC pressure_offset: the threshold",
+   "file": "components/03_qc_framework/scats_qc/qc_config.yaml",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "tests/unit/test_qc_new_tests.py::test_a_float_whose_pressure_reads_high_is_flagged_on_temperature_and_salinity_of_those_profiles",
+   "guarding_tests": [
+    "tests/unit/test_qc_new_tests.py::test_a_float_whose_pressure_reads_high_is_flagged_on_temperature_and_salinity_of_those_profiles"
+   ]
+  },
+  {
+   "mutation": "QC pressure_offset: shallow cycles are not full depth",
+   "file": "components/03_qc_framework/scats_qc/tests.py",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "tests/integration/test_realistic_qc.py::test_the_four_families_that_were_not_covered_before_qc_0_3_0_are_found_and_the_key_has_no_uncovered_fault_left",
+   "guarding_tests": [
+    "tests/integration/test_realistic_qc.py::test_the_four_families_that_were_not_covered_before_qc_0_3_0_are_found_and_the_key_has_no_uncovered_fault_left"
+   ]
+  },
+  {
+   "mutation": "QC sea_temperature_drift: a short record is not tested",
+   "file": "components/03_qc_framework/scats_qc/qc_config.yaml",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "tests/unit/test_qc_new_tests.py::test_a_record_just_under_min_span_days_is_not_tested_even_with_a_huge_drift",
+   "guarding_tests": [
+    "tests/unit/test_qc_new_tests.py::test_a_record_just_under_min_span_days_is_not_tested_even_with_a_huge_drift"
+   ]
+  },
+  {
+   "mutation": "QC sea_temperature_drift: persistence needed",
+   "file": "components/03_qc_framework/scats_qc/qc_config.yaml",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "tests/integration/test_realistic_qc.py::test_natural_false_positives_are_zero_and_the_collateral_is_named",
+   "guarding_tests": [
+    "tests/integration/test_realistic_qc.py::test_natural_false_positives_are_zero_and_the_collateral_is_named"
+   ]
+  },
+  {
+   "mutation": "QC new tests are registered in the database (migration 008)",
+   "file": "db/init/008_qc_tests_stuck_drift_offset.sql",
+   "baseline_passes": true,
+   "caught": true,
+   "first_failing_test": "tests/unit/test_qc.py::test_all_tests_match_the_database_registry",
+   "guarding_tests": [
+    "tests/unit/test_qc.py::test_all_tests_match_the_database_registry"
    ]
   },
   {

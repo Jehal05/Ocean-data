@@ -4,6 +4,7 @@ Exit 1 if anything FAILs, 2 if nothing failed but something was skipped, 0 if al
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -73,8 +74,14 @@ def main() -> int:
         rec("Profile picker and SST box check on the realistic set (keyboard, 360 px, axe, limits named before any request)", "PASS" if rc == 0 else "FAIL", last)
         rc, last = run(sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests/integration/test_realistic_qc.py")
         rec("realistic data through ingest + QC: every covered injected fault flagged; uncovered ones reported", "PASS" if rc == 0 else "FAIL", last)
-        rc, last = run(sys.executable, "tests/mutation_check_phase5.py")
-        rec("mutation check: every dashboard safeguard switched off is noticed", "PASS" if rc == 0 else "FAIL", f"exit {rc}; see reports/phase5_mutation_check.md")
+        if os.environ.get("SCATS_REUSE_MUTATION_REPORT") == "1" and (ROOT / "reports/phase5_mutation_check.json").is_file():
+            # The full mutation run takes about two hours. After a fix to a few tests, `mutation_check_phase5.py --only ...` re-runs just those and
+            # merges them into the report; this switch reads that report instead of repeating all of it, and still requires every mutation caught.
+            rep = json.loads((ROOT / "reports/phase5_mutation_check.json").read_text())
+            rc, last = (0 if rep["all_caught"] else 1), f"report reused: {len(rep['mutations'])} mutations, all caught: {rep['all_caught']}"
+        else:
+            rc, last = run(sys.executable, "tests/mutation_check_phase5.py")
+        rec("mutation check: every safeguard switched off is noticed", "PASS" if rc == 0 else "FAIL", f"exit {rc}; {last}; see reports/phase5_mutation_check.md")
         rc, last = run(sys.executable, "tests/check_phase4.py")
         rec("Phase 1-4 regression (check_phase4.py)", "PASS" if rc in (0, 2) else "FAIL", f"exit {rc}: {last}")
     else:

@@ -15,14 +15,14 @@
   "evidence": "6 statements, not in docs: 0; every limit name in docs: True"
  },
  {
-  "check": "qc_config.yaml unchanged since Phase 2",
+  "check": "qc_config.yaml: every 0.2.0 threshold and original QC test unchanged (0.3.0 only adds)",
   "status": "PASS",
-  "evidence": "225bc3afe0a0ff0beddd693b22c7b23c2d4994c3bc1f3ebf2ba5268a1c9130f3"
+  "evidence": "0.2.0 sections and the original test code are unchanged; qc_config sha256 660b13e71f4a8ee5de8664bd2bba29e68cc61b3d412b6694a784758a077054a0"
  },
  {
-  "check": "migrations 001-006, the review API and QC are unchanged since Phase 3 (007 is additive)",
+  "check": "migrations 001-006 and the review API are unchanged since Phase 3 (007, 008 and 009 are additive; QC is checked above)",
   "status": "PASS",
-  "evidence": "changed: ['db/init/007_products_access.sql']; db/init status: []"
+  "evidence": "changed: ['db/init/007_products_access.sql', 'db/init/008_qc_tests_stuck_drift_offset.sql', 'db/init/009_footprint_excluded_positions.sql']; db/init status: []"
  },
  {
   "check": "products: hand-computed values, good-flag filter (unit)",

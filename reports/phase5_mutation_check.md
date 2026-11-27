@@ -23,8 +23,8 @@ One dashboard safeguard is switched off at a time; the guarding tests must then 
 | /health: a failed lookup is not cached | yes | tests/integration/test_access_api.py::test_default_password_answer_is_cached_and_a_failure_is_not |
 | login page shows no warning unless the server says true | yes | tests/integration/test_dashboard_browser.py::test_login_page_shows_no_password_warning_when_the_server_says_null_or_false |
 | an export nobody imports is dead code | yes | tests/unit/test_dashboard_static.py::test_every_export_of_logic_and_svg_is_imported_by_another_app_file |
-| SST row cap | yes | tests/integration/test_dashboard_browser.py::test_sst_stops_at_the_row_cap_says_so_and_asks_for_no_more_pages |
-| SST partial-draw notice | yes | tests/integration/test_dashboard_browser.py::test_sst_stops_at_the_row_cap_says_so_and_asks_for_no_more_pages |
+| SST row cap | yes | tests/integration/test_dashboard_browser.py::test_sst_reading_stops_at_the_cap_says_so_and_asks_for_no_more_pages |
+| SST partial-draw notice | yes | tests/integration/test_dashboard_browser.py::test_sst_reading_stops_at_the_cap_says_so_and_asks_for_no_more_pages |
 | series row cap | yes | tests/integration/test_dashboard_browser.py::test_series_stops_at_the_row_cap_says_so_and_asks_for_no_more_pages |
 | series partial-draw notice | yes | tests/integration/test_dashboard_browser.py::test_series_stops_at_the_row_cap_says_so_and_asks_for_no_more_pages |
 | band outline | yes | tests/unit/test_dashboard_contrast.py::test_the_check_can_fail_the_colours_it_replaced_were_below_the_limit |
@@ -33,7 +33,7 @@ One dashboard safeguard is switched off at a time; the guarding tests must then 
 | a footprint that crosses 180 is matched by an overlapping box | yes | tests/integration/test_access_api.py::test_a_footprint_that_crosses_180_is_found_by_every_box_that_overlaps_it |
 | a plain footprint is matched by a box that crosses 180 | yes | tests/integration/test_access_api.py::test_a_plain_footprint_is_found_by_a_box_that_crosses_180_exactly_as_before |
 | SST cells have an outline | yes | tests/unit/test_dashboard_contrast.py::test_every_end_of_the_sst_colour_scale_is_seen_against_the_page[light] |
-| SST colour bar has a frame | yes | tests/integration/test_dashboard_browser.py::test_sst_stops_at_the_row_cap_says_so_and_asks_for_no_more_pages |
+| SST colour bar has a frame | yes | tests/integration/test_dashboard_browser.py::test_sst_reading_stops_at_the_cap_says_so_and_asks_for_no_more_pages |
 | a flag chip carries the marker shape, not only words | yes | tests/integration/test_dashboard_browser.py::test_flag_chips_carry_the_marker_shape_and_the_words_in_the_legend_the_table_and_the_strip |
 | table flag cells are chips | yes | tests/integration/test_dashboard_browser.py::test_flag_chips_carry_the_marker_shape_and_the_words_in_the_legend_the_table_and_the_strip |
 | the legend names all six flags | yes | tests/integration/test_dashboard_browser.py::test_flag_chips_carry_the_marker_shape_and_the_words_in_the_legend_the_table_and_the_strip |
@@ -85,4 +85,39 @@ One dashboard safeguard is switched off at a time; the guarding tests must then 
 | realistic data: summer upwelling off Somalia | yes | tests/unit/test_realistic_data.py::test_sst_monsoon_cycle_warm_pool_upwelling_and_cloud_gaps |
 | realistic data: spring warm pool above 30 degC | yes | tests/unit/test_realistic_data.py::test_sst_monsoon_cycle_warm_pool_upwelling_and_cloud_gaps |
 | realistic data: Gulf outflow tongue near 250 m | yes | tests/unit/test_realistic_data.py::test_water_masses_and_the_deep_ocean |
+| scoring: every flag next to a fault is not called collateral | yes | tests/unit/test_score_realistic.py::test_a_density_flag_two_levels_away_or_in_another_profile_is_natural |
+| scoring: a flag of any other test is never collateral | yes | tests/unit/test_score_realistic.py::test_other_tests_are_never_collateral |
+| realistic data: casts are in time order (no natural monotonic flags) | yes | tests/unit/test_realistic_data.py::test_ship_ctd_casts_follow_one_another_in_time |
+| footprint: flagged positions are left out | yes | tests/unit/test_footprint.py::test_flagged_positions_do_not_stretch_the_footprint |
+| footprint: flag 3 is left out as well as flag 4 | yes | tests/unit/test_footprint.py::test_flag_3_is_excluded_too_and_flag_0_2_are_kept |
+| footprint: no good position gives no footprint, not a box | yes | tests/unit/test_footprint.py::test_every_position_flagged_gives_no_footprint_not_a_zero_box |
+| footprint: the number left out is recorded | yes | tests/unit/test_footprint.py::test_flagged_positions_do_not_stretch_the_footprint |
+| footprint note on the map card says how many | yes | node test: not ok 31 - footprint note: says how many flagged positions the footprint leaves out, nothing when none |
+| profile: default range is the latest 90 days | yes | node test: not ok 32 - default range: the latest 90 days of the dataset's own extent, or all of a shorter dataset |
+| profile: the 366-day limit is named before a request | yes | node test: not ok 33 - range days count both ends; a range over the limit is named before any request |
+| profile: the dates are filled in when the view opens | yes | tests/integration/test_profile_sst_realistic_browser.py::test_profile_opens_without_a_413_on_the_latest_90_days_and_says_so |
+| profile: the picker type-ahead filters by platform id | yes | node test: not ok 34 - picker: flagged values counted per profile, type-ahead, grouped by platform, 50 per page |
+| profile: the picker is cut into pages of 50 | yes | node test: not ok 34 - picker: flagged values counted per profile, type-ahead, grouped by platform, 50 per page |
+| profile: the picker counts flag 3 as well as flag 4 | yes | node test: not ok 34 - picker: flagged values counted per profile, type-ahead, grouped by platform, 50 per page |
+| profile: Next moves the list on | yes | tests/integration/test_profile_sst_realistic_browser.py::test_previous_and_next_move_by_50_and_work_from_the_keyboard |
+| sst: a box over a limit is refused before the request | yes | node test: not ok 35 - SST box estimate: cells counted from the grid step, checked against both limits before any request |
+| sst: cells are counted from both edges | yes | node test: not ok 35 - SST box estimate: cells counted from the grid step, checked against both limits before any request |
+| sst: the small box stays inside the extent | yes | node test: not ok 36 - SST small box: 4 x 4 degrees, moved to stay inside the extent, never shrunk |
+| sst: the view stops asking when the box is over a limit | yes | tests/integration/test_dashboard_browser.py::test_sst_names_a_box_over_the_limit_before_asking_the_api |
+| sst: Play stops when the box is too big | yes | tests/integration/test_profile_sst_realistic_browser.py::test_play_stops_when_the_box_is_too_big |
+| sst: an empty default box moves to the corner and says so | yes | tests/integration/test_dashboard_browser.py::test_sst_moves_an_empty_default_box_to_the_corner_and_says_so |
+| sst: the partial-selection notice reflects the last page read | yes | tests/integration/test_profile_sst_realistic_browser.py::test_a_grid_read_over_two_api_pages_is_whole_and_does_not_claim_to_be_partial |
+| profile: the picker line shows the number of flagged values | yes | node test: not ok 34 - picker: flagged values counted per profile, type-ahead, grouped by platform, 50 per page |
+| QC stuck_value: a run must reach min_run | yes | tests/unit/test_qc_new_tests.py::test_a_mixed_layer_of_identical_rounded_values_shorter_than_the_limit_is_not_stuck |
+| QC stuck_value: a gap in time ends a run | yes | tests/unit/test_qc_new_tests.py::test_identical_values_either_side_of_a_gap_in_time_are_not_one_run |
+| QC stuck_value: a run of fill values is not stuck | yes | tests/unit/test_qc_new_tests.py::test_a_run_of_fill_values_is_missing_not_stuck |
+| QC stuck_value: directions are not tested | yes | tests/unit/test_qc_new_tests.py::test_a_constant_direction_is_not_tested |
+| QC stuck_value: the flag is on every value but the first | yes | tests/unit/test_qc_new_tests.py::test_a_profile_run_of_exactly_min_run_temperatures_flags_every_value_but_the_first |
+| QC salinity_drift: the threshold | yes | tests/unit/test_qc_new_tests.py::test_a_drift_smaller_than_the_threshold_is_not_seen |
+| QC salinity_drift: persistence needed | yes | tests/unit/test_qc_new_tests.py::test_one_odd_profile_is_not_a_drift |
+| QC pressure_offset: the threshold | yes | tests/unit/test_qc_new_tests.py::test_a_float_whose_pressure_reads_high_is_flagged_on_temperature_and_salinity_of_those_profiles |
+| QC pressure_offset: shallow cycles are not full depth | yes | tests/integration/test_realistic_qc.py::test_the_four_families_that_were_not_covered_before_qc_0_3_0_are_found_and_the_key_has_no_uncovered_fault_left |
+| QC sea_temperature_drift: a short record is not tested | yes | tests/unit/test_qc_new_tests.py::test_a_record_just_under_min_span_days_is_not_tested_even_with_a_huge_drift |
+| QC sea_temperature_drift: persistence needed | yes | tests/integration/test_realistic_qc.py::test_natural_false_positives_are_zero_and_the_collateral_is_named |
+| QC new tests are registered in the database (migration 008) | yes | tests/unit/test_qc.py::test_all_tests_match_the_database_registry |
 | realistic data: bathymetry has ridges | yes | tests/unit/test_realistic_data.py::test_bathymetry_has_shelf_slope_and_ridges |

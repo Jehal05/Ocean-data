@@ -201,6 +201,16 @@ def test_ship_ctd_deep_water_is_cold_and_casts_go_deep(gen):
     assert 1.4 < np.mean(deepT) < 2.0, np.mean(deepT)
 
 
+def test_ship_ctd_casts_follow_one_another_in_time(gen):
+    """Station times are cumulative (5.5 to 8.5 h apart), so every cruise file lists its casts in strictly increasing time.
+    (No timestamp fault is injected into a CTD file, so any break here is a generator fault, not an answer-key entry.)"""
+    for p in files(gen["a"], "ship_ctd/*.csv"):
+        df = pd.read_csv(p, comment="#")
+        t = pd.to_datetime(df.groupby("cast_id", sort=False).timestamp.first())
+        gaps = t.diff().dropna() / pd.Timedelta(hours=1)
+        assert (gaps >= 5.5 - 1 / 60).all() and (gaps <= 8.5 + 1 / 60).all(), (p.name, gaps.min(), gaps.max())
+
+
 def test_sst_monsoon_cycle_warm_pool_upwelling_and_cloud_gaps(gen):
     d = xr.open_dataset(files(gen["a"], "sst_grid/*.nc")[0])
     sst = d.analysed_sst - 273.15

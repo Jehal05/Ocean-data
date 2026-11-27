@@ -81,18 +81,58 @@
       "exercised_by_answer_key": true,
       "recall_dropped": true,
       "primary_fired_dropped": true
+    },
+    {
+      "test_id": "stuck_value",
+      "recall_without_it": "24/24",
+      "primary_fired_without_it": "24/24",
+      "exercised_by_answer_key": false,
+      "recall_dropped": false,
+      "primary_fired_dropped": false
+    },
+    {
+      "test_id": "salinity_drift",
+      "recall_without_it": "24/24",
+      "primary_fired_without_it": "24/24",
+      "exercised_by_answer_key": false,
+      "recall_dropped": false,
+      "primary_fired_dropped": false
+    },
+    {
+      "test_id": "pressure_offset",
+      "recall_without_it": "24/24",
+      "primary_fired_without_it": "24/24",
+      "exercised_by_answer_key": false,
+      "recall_dropped": false,
+      "primary_fired_dropped": false
+    },
+    {
+      "test_id": "sea_temperature_drift",
+      "recall_without_it": "24/24",
+      "primary_fired_without_it": "24/24",
+      "exercised_by_answer_key": false,
+      "recall_dropped": false,
+      "primary_fired_dropped": false
     }
   ],
   "removal_changes_nothing": [
     "format_consistency",
     "regional_range",
-    "timestamp_valid"
+    "timestamp_valid",
+    "stuck_value",
+    "salinity_drift",
+    "pressure_offset",
+    "sea_temperature_drift"
   ],
   "recall_unchanged_when_removed": [
     "missing_value",
     "format_consistency",
     "global_range",
     "regional_range",
-    "timestamp_valid"
+    "timestamp_valid",
+    "stuck_value",
+    "salinity_drift",
+    "pressure_offset",
+    "sea_temperature_drift"
   ]
 }

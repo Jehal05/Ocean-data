@@ -78,9 +78,9 @@ MUTATIONS = [
      [f"{B}::test_login_page_shows_no_password_warning_when_the_server_says_null_or_false"]),
     ("an export nobody imports is dead code", f"{S}/logic.js", "function normLon(lon) {", "export function neverUsed() { return 1; }\nfunction normLon(lon) {", [f"{STATIC}::test_every_export_of_logic_and_svg_is_imported_by_another_app_file"]),
     ("SST row cap", f"{S}/views.js", "      while (resp.truncated && rows.length < ctx.maxSeriesRows) {\n        resp = await page(resp.next_page);\n        if (mine !== seq) return;",
-     "      while (resp.truncated) {\n        resp = await page(resp.next_page);\n        if (mine !== seq) return;", [f"{B}::test_sst_stops_at_the_row_cap_says_so_and_asks_for_no_more_pages"]),
+     "      while (resp.truncated) {\n        resp = await page(resp.next_page);\n        if (mine !== seq) return;", [f"{B}::test_sst_reading_stops_at_the_cap_says_so_and_asks_for_no_more_pages"]),
     ("SST partial-draw notice", f"{S}/views.js", "      if (resp.truncated) out.append(h(\"p\", { class: \"notice\", role: \"status\" }, `Only the first ${rows.length} of ${r.n_rows_selected} cells",
-     "      if (false) out.append(h(\"p\", { class: \"notice\", role: \"status\" }, `Only the first ${rows.length} of ${r.n_rows_selected} cells", [f"{B}::test_sst_stops_at_the_row_cap_says_so_and_asks_for_no_more_pages"]),
+     "      if (false) out.append(h(\"p\", { class: \"notice\", role: \"status\" }, `Only the first ${rows.length} of ${r.n_rows_selected} cells", [f"{B}::test_sst_reading_stops_at_the_cap_says_so_and_asks_for_no_more_pages"]),
     ("series row cap", f"{S}/views.js", "  while (resp.truncated && rows.length < ctx.maxSeriesRows) {\n    resp = await page(resp.next_page);\n    if (cancelled()) return;",
      "  while (resp.truncated) {\n    resp = await page(resp.next_page);\n    if (cancelled()) return;", [f"{B}::test_series_stops_at_the_row_cap_says_so_and_asks_for_no_more_pages"]),
     ("series partial-draw notice", f"{S}/views.js", "  if (resp.truncated) out.append(h(\"p\", { class: \"notice\", role: \"status\" }, `Only the first ${rows.length} of ${r.n_rows_selected} rows",
@@ -96,7 +96,7 @@ MUTATIONS = [
      [f"{API}::test_a_plain_footprint_is_found_by_a_box_that_crosses_180_exactly_as_before"]),
     ("SST cells have an outline", f"{S}/style.css", ".cell { stroke: var(--cell-outline); stroke-width: 0.4; }", ".cell { stroke: none; }", [f"{CONTRAST}::test_every_end_of_the_sst_colour_scale_is_seen_against_the_page"]),
     ("SST colour bar has a frame", f"{S}/views.js", 'svg.append(s("rect", { class: "plot", x: 64, y: 6, width: 600, height: 26, fill: "none" }));', "void 0;",
-     [f"{B}::test_sst_stops_at_the_row_cap_says_so_and_asks_for_no_more_pages"]),
+     [f"{B}::test_sst_reading_stops_at_the_cap_says_so_and_asks_for_no_more_pages"]),
 
     # ---- Chart room (UI redesign) ----
     ("a flag chip carries the marker shape, not only words", f"{S}/views.js", 'marker(f.shape, 6, 6, `flag${f.code ?? "none"}`)), text);', 's("g")), text);',
@@ -137,8 +137,8 @@ MUTATIONS = [
     ("Play is disabled under reduced motion", f"{S}/views.js", "disabled: reduce || monthList.length < 2", "disabled: monthList.length < 2",
      [f"{B}::test_play_is_disabled_with_a_visible_reason_when_the_system_asks_for_less_motion"]),
     ("a late SST answer is dropped", f"{S}/views.js",
-     "      if (mine !== seq) return;\n      if (!r.rows.length && untouched",
-     "      if (!r.rows.length && untouched",
+     "    const mine = ++seq;\n    msg.clear(); busy(out);\n    const p = list.find((x) => x.product_key === val(\"product\"));\n    const box = parseBox",
+     "    const mine = seq;\n    msg.clear(); busy(out);\n    const p = list.find((x) => x.product_key === val(\"product\"));\n    const box = parseBox",
      [f"{B}::test_a_late_answer_for_an_earlier_month_never_overwrites_the_newer_one"]),
     ("the SST cell readout gives the numbers", f"{S}/views.js", 'readout.textContent = cellReadout(rows[i], v, r.units[v] || "");', 'readout.textContent = "";',
      [f"{B}::test_a_cell_readout_gives_latitude_longitude_value_with_unit_and_observation_count"]),
@@ -188,8 +188,8 @@ MUTATIONS = [
     ("realistic data: spring warm pool above 30 degC", G, "warm_pool = 1.0 * gauss", "warm_pool = 0.0 * gauss", [f"{R}::test_sst_monsoon_cycle_warm_pool_upwelling_and_cloud_gaps"]),
     ("realistic data: Gulf outflow tongue near 250 m", G, "sal = sal + 0.55 * np.exp(-d_gulf / 10.0) * pg", "sal = sal + 0.0 * np.exp(-d_gulf / 10.0) * pg", [f"{R}::test_water_masses_and_the_deep_ocean"]),
     ("scoring: every flag next to a fault is not called collateral", "tests/score_realistic.py", "        if test == \"density_inversion\" and rec == frec", "        if test == \"density_inversion\"", [f"{SC}::test_a_density_flag_two_levels_away_or_in_another_profile_is_natural"]),
-    ("scoring: a flag of any other test is never collateral", "tests/score_realistic.py", "    kinds = COLLATERAL.get(test)\n    if not kinds:\n        return False", "    kinds = COLLATERAL.get(test) or tuple(k for v in COLLATERAL.values() for k in v)", [f"{SC}::test_other_tests_are_never_collateral"]),
-    ("realistic data: casts are in time order (no natural monotonic flags)", G, "            elapsed += step if s else 0.0", "            elapsed = step * s", [f"{RQ}::test_natural_false_positives_are_zero_and_the_collateral_is_named"]),
+    ("scoring: a flag of any other test is never collateral", "tests/score_realistic.py", "    kinds = COLLATERAL.get(test)\n    if not kinds:\n        return False", "    kinds = COLLATERAL.get(test)\n    if not kinds:\n        return True", [f"{SC}::test_other_tests_are_never_collateral"]),
+    ("realistic data: casts are in time order (no natural monotonic flags)", G, "            elapsed += step if s else 0.0", "            elapsed = step * (s % 3)", [f"{R}::test_ship_ctd_casts_follow_one_another_in_time"]),
     ("footprint: flagged positions are left out", ENG, "keep = valid & ~np.isin(flag, (3, 4))", "keep = valid",
      [f"{FP}::test_flagged_positions_do_not_stretch_the_footprint", f"{RQ}::test_argo_footprints_stay_inside_the_ocean_the_floats_were_in"]),
     ("footprint: flag 3 is left out as well as flag 4", ENG, "np.isin(flag, (3, 4))", "np.isin(flag, (4,))", [f"{FP}::test_flag_3_is_excluded_too_and_flag_0_2_are_kept"]),
@@ -253,8 +253,11 @@ def main() -> int:
     if not db_stub.available():
         print("SKIP: no local PostgreSQL 16 binaries")
         return 2
+    only = sys.argv[sys.argv.index("--only") + 1].split("|") if "--only" in sys.argv else None      # re-run a few after fixing their tests; merged into the report
     results, bad = [], False
     for name, rel, old, new, tests in MUTATIONS:
+        if only and not any(o in name for o in only):
+            continue
         path = ROOT / rel
         original, digest = path.read_text(), sha(path)
         count = original.count(old)
@@ -276,6 +279,11 @@ def main() -> int:
         print(f"{'CAUGHT ' if caught else 'MISSED '} {name:50s} -> {note if rc else 'nothing failed'}", flush=True)
     out = ROOT / "reports"
     out.mkdir(exist_ok=True)
+    if only and (out / "phase5_mutation_check.json").is_file():
+        old_run = {r["mutation"]: r for r in json.loads((out / "phase5_mutation_check.json").read_text())["mutations"]}
+        old_run.update({r["mutation"]: r for r in results})
+        results = [old_run[n] for n, *_ in MUTATIONS if n in old_run]
+        bad = not all(r["caught"] for r in results)
     (out / "phase5_mutation_check.json").write_text(json.dumps({"mutations": results, "all_caught": not bad}, indent=1))
     lines = ["# Phase 5 mutation check", "", "One dashboard safeguard is switched off at a time; the guarding tests must then fail.", "",
              "| Safeguard switched off | Caught | First failing test |", "|---|---|---|"]
