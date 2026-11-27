@@ -280,13 +280,14 @@ def test_the_answer_key_lives_outside_the_data_and_has_every_fault_family(gen):
     need = {"spike", "out_of_range", "missing", "density_inversion", "position_on_land", "position_invalid", "timestamp_duplicate", "timestamp_jump_forward",
             "timestamp_non_monotonic", "stuck_value", "salinity_drift", "pressure_offset", "sensor_drift"}
     assert need <= kinds, need - kinds
-    assert {r["expect"] for r in rows} == {"detect", "not_covered"}
+    assert {r["expect"] for r in rows} == {"detect"}                       # since qc_config 0.3.0 every injected family has a test (stuck, drift, offset)
     assert (ROOT / "data/blind_errors/realistic/answer_key.csv").read_bytes() == gen["keyA"].read_bytes()
     drift_floats = [r for r in rows if r["error_type"] == "salinity_drift"]
     assert len(drift_floats) >= 2
     assert not list(gen["a"].rglob("answer_key*"))
 
 
-def test_qc_config_is_untouched():
-    h = hashlib.sha256((ROOT / "components/03_qc_framework/scats_qc/qc_config.yaml").read_bytes()).hexdigest()
-    assert h == "225bc3afe0a0ff0beddd693b22c7b23c2d4994c3bc1f3ebf2ba5268a1c9130f3"
+def test_qc_config_only_gained_sections_since_0_2_0():
+    import qc_frozen
+    ok, evidence = qc_frozen.check()
+    assert ok, evidence

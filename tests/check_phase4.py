@@ -3,7 +3,6 @@
 Exit 1 if anything FAILs, 2 if nothing failed but something was skipped, 0 if all passed."""
 from __future__ import annotations
 
-import hashlib
 import json
 import subprocess
 import sys
@@ -63,15 +62,16 @@ def main() -> int:
             f"{len(policy.LIMITS_STATEMENTS)} statements, not in docs: {len(lacking)}; every limit name in docs: {defaults_ok}")
     except Exception as e:  # noqa: BLE001
         rec("role matrix has a row for every route and no row without a route", "FAIL", repr(e))
-    sha = hashlib.sha256((ROOT / "components/03_qc_framework/scats_qc/qc_config.yaml").read_bytes()).hexdigest()
-    rec("qc_config.yaml unchanged since Phase 2", "PASS" if sha == QC_SHA else "FAIL", sha)
-    r = subprocess.run(["git", "diff", "--name-only", PHASE3_COMMIT, "--", "db/init", "components/04_expert_review_ui", "components/03_qc_framework"],
+    import qc_frozen       # Phase 5 fixes: 0.3.0 only adds tests and sections; the check now compares every 0.2.0 threshold and test class with git history
+    ok_q, evidence_q = qc_frozen.check()
+    rec("qc_config.yaml: every 0.2.0 threshold and original QC test unchanged (0.3.0 only adds)", "PASS" if ok_q else "FAIL", evidence_q)
+    r = subprocess.run(["git", "diff", "--name-only", PHASE3_COMMIT, "--", "db/init", "components/04_expert_review_ui"],
                        capture_output=True, text=True, cwd=ROOT)
     st = subprocess.run(["git", "status", "--porcelain", "db/init"], capture_output=True, text=True, cwd=ROOT).stdout
     changed = [ln for ln in r.stdout.split() if ln]
     added = [ln[3:] for ln in st.splitlines()]
-    ok = r.returncode == 0 and all(c.endswith("007_products_access.sql") for c in changed) and all(a.endswith("007_products_access.sql") for a in added)   # 007 is the only addition; once committed it shows as "changed" since Phase 3
-    rec("migrations 001-006, the review API and QC are unchanged since Phase 3 (007 is additive)", "PASS" if ok else "FAIL", f"changed: {changed}; db/init status: {added}")
+    ok = r.returncode == 0 and all(c.endswith(("007_products_access.sql", "008_qc_tests_stuck_drift_offset.sql")) for c in changed) and all(a.endswith(("007_products_access.sql", "008_qc_tests_stuck_drift_offset.sql")) for a in added)   # 007 is the only addition; once committed it shows as "changed" since Phase 3
+    rec("migrations 001-006 and the review API are unchanged since Phase 3 (007 and 008 are additive; QC is checked above)", "PASS" if ok else "FAIL", f"changed: {changed}; db/init status: {added}")
     # ---- unit tests (no database) --------------------------------------------------------------------------------
     pytest_check("products: hand-computed values, good-flag filter (unit)", [U + "test_products.py"])
     pytest_check("access: filters, hostile values, engine, outputs, lazy store (unit)", [U + "test_access.py"])

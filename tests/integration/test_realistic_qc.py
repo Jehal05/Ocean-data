@@ -23,11 +23,15 @@ def result():
 def test_every_covered_fault_is_flagged_3_4_or_9(result):
     assert result["misses"] == [], result["misses"]
     n, d = (int(x) for x in result["recall"].split("/"))
-    assert n == d and d >= 80
+    assert n == d and d == 99
 
 
-def test_the_uncovered_faults_are_reported_honestly(result):
-    assert set(result["not_covered_by_qc"]) == {"stuck_value", "salinity_drift", "pressure_offset", "sensor_drift"}
+def test_the_four_families_that_were_not_covered_before_qc_0_3_0_are_found_and_the_key_has_no_uncovered_fault_left(result):
+    assert result["not_covered_by_qc"] == {}
+    for fam, n in (("stuck_value", 8), ("salinity_drift", 2), ("pressure_offset", 1), ("sensor_drift", 1)):
+        assert result["per_type"][fam] == {"total": n, "detected": n}, (fam, result["per_type"][fam])
+    # a drift is seen only after it exceeds the threshold, so not every drifted profile is flagged; the share is reported, never hidden
+    assert all(0.3 < x < 1.0 for v in result["share_of_drifted_profiles_flagged"].values() for x in v), result["share_of_drifted_profiles_flagged"]
 
 
 def test_flags_by_value_include_the_provider_codes_and_every_dataset_loaded(result):

@@ -354,20 +354,20 @@ def _write_argo(out, stem, region, rows, pres, temp, psal, tqc, sqc, rng):
         n = int(rng.integers(10, 18))
         v = float(temp[i, lv])
         temp[i, lv:lv + n] = np.float32(v)
-        log(file, "profile_index", i, "TEMP", lv, "stuck_value", round(v, 4), round(v, 4), "none", "n/a", expect="not_covered", notes=f"{n} identical values in a row")
+        log(file, "profile_index", i, "TEMP", lv, "stuck_value", round(v, 4), round(v, 4), "stuck_value", "n/a", expect="detect", notes=f"{n} identical values in a row")
     for _ in range(fault_plan["drift"]):
         f = str(rng.choice([p for p, ix in by_float.items() if len(ix) > 40]))
         ix = by_float[f][-25:]
         for k, i in enumerate(ix):
             psal[i][psal[i] < 90000] += np.float32(0.15 * (k + 1) / len(ix))
-        log(file, "profile_index", ix[0], "PSAL", "", "salinity_drift", "", f"+0.15 psu over the last {len(ix)} cycles of {f}", "none", "n/a", expect="not_covered",
+        log(file, "profile_index", ix[0], "PSAL", "", "salinity_drift", "", f"+0.15 psu over the last {len(ix)} cycles of {f}", "salinity_drift", "n/a", expect="detect",
             notes=f"float {f}, profiles {ix[0]}..{ix[-1]}")
     for _ in range(fault_plan["offset"]):
         f = str(rng.choice([p for p, ix in by_float.items() if len(ix) > 30]))
         ix = by_float[f][10:]
         for i in ix:
             pres[i][pres[i] < 90000] += np.float32(4.0)
-        log(file, "profile_index", ix[0], "PRES", "", "pressure_offset", "", f"+4 dbar on every profile of {f} from cycle 11", "none", "n/a", expect="not_covered",
+        log(file, "profile_index", ix[0], "PRES", "", "pressure_offset", "", f"+4 dbar on every profile of {f} from cycle 11", "pressure_offset", "n/a", expect="detect",
             notes=f"float {f}, profiles {ix[0]}..{ix[-1]}")
 
     juld = np.array([(START + pd.Timedelta(days=float(d)) - pd.Timestamp("1950-01-01")) / pd.Timedelta(days=1) for d in juld_days])
@@ -666,13 +666,13 @@ def _buoy_faults(file, df, bid, rng):
         v = float(df.at[i, "rh_pct"])
         df.loc[i:i + 40, "rh_pct"] = v
         used.update(range(i, i + 41))
-        log(file, "csv_data_row", i, "rh_pct", "", "stuck_value", v, v, "none", "n/a", expect="not_covered", notes="relative humidity stuck for 41 hours")
+        log(file, "csv_data_row", i, "rh_pct", "", "stuck_value", v, v, "stuck_value", "n/a", expect="detect", notes="relative humidity stuck for 41 hours")
     for _ in range(plan["drift"]):
         a = len(df) // 2
         ramp = np.linspace(0, 1.6, len(df) - a)
         ok = df.loc[a:, "sst_C"] != FILL_CSV
         df.loc[a:, "sst_C"] = np.where(ok, (df.loc[a:, "sst_C"] + ramp).round(2), FILL_CSV)
-        log(file, "csv_data_row", a, "sst_C", "", "sensor_drift", "", "+1.6 degC by the end", "none", "n/a", expect="not_covered", notes="slow warm drift of the sea temperature sensor")
+        log(file, "csv_data_row", a, "sst_C", "", "sensor_drift", "", "+1.6 degC by the end", "sea_temperature_drift", "n/a", expect="detect", notes="slow warm drift of the sea temperature sensor")
 
 
 # ------------------------------------------------------------ 5. Bathymetry ----
@@ -716,8 +716,8 @@ def write_key(path: Path) -> None:
         w.writerows(KEY)
 
 
-def run(out: Path, key_path: Path):
-    rng = np.random.default_rng(SEED)
+def run(out: Path, key_path: Path, seed: int = SEED):
+    rng = np.random.default_rng(seed)
     KEY.clear()
     results = []
     for fn in (make_argo, make_ship_ctd, make_sst, make_buoy, make_bathymetry):
@@ -730,7 +730,7 @@ def run(out: Path, key_path: Path):
     import hashlib
     lines = [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(out).as_posix()}" for p, _ in sorted(results)]
     (out / "MANIFEST.sha256").write_text("\n".join(lines) + "\n")
-    (out / "README.txt").write_text(f"{SYNTH_NOTE}\nThis directory is the 'realistic' profile of components/01_data_sources/make_synthetic_data.py (seed {SEED}).\n"
+    (out / "README.txt").write_text(f"{SYNTH_NOTE}\nThis directory is the 'realistic' profile of components/01_data_sources/make_synthetic_data.py (seed {seed}).\n"
                                     "Regenerate: python3 components/01_data_sources/make_synthetic_data.py --profile realistic\n"
                                     "Check:      sha256sum -c MANIFEST.sha256\nThe ground truth of the deliberate faults is in data/blind_errors/realistic/answer_key.csv.\n")
     (key_path.parent / "MANIFEST.sha256").write_text(f"{hashlib.sha256(key_path.read_bytes()).hexdigest()}  {key_path.name}\n")

@@ -64,9 +64,9 @@ def check_named_tests():
 
 
 def check_ten_tests():
-    """Each of the ten tests must have a passing AND a failing case, found by node name and actually run."""
+    """Each of the QC tests (ten in 0.2.0, fourteen since 0.3.0) must have a passing AND a failing case, found by node name and actually run."""
     from scats_qc import ALL_TESTS
-    name = "all 10 QC tests exist, each with a passing and a failing unit case (run by node name)"
+    name = "all 14 QC tests exist, each with a passing and a failing unit case (run by node name)"
     ids = [t.test_id for t in ALL_TESTS]
     problems = []
     for tid in ids:
@@ -75,8 +75,8 @@ def check_ten_tests():
             if not ok or " 1 passed" not in last and "1 passed" not in last:
                 problems.append(f"{tid}_{kind}: {last}")
     ok, last = pytest_run("tests/unit/test_qc.py")
-    record(name, "PASS" if len(ids) == 10 and not problems and ok else "FAIL",
-           f"{len(ids)} tests; 20 named cases run one by one, problems: {problems or 'none'}; test_qc.py: {last}")
+    record(name, "PASS" if len(ids) == 14 and not problems and ok else "FAIL",
+           f"{len(ids)} tests; 28 named cases run one by one, problems: {problems or 'none'}; test_qc.py: {last}")
 
 
 def check_review_fixes():

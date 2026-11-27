@@ -23,11 +23,11 @@ R021,argo_synthetic_arabian_sea_2024_2025.nc,profile_index,1089,,,,LATITUDE/LONG
 R022,argo_synthetic_arabian_sea_2024_2025.nc,profile_index,890,,,,JULD,timestamp_duplicate,148.017,138.1371,timestamp_monotonic,same time as the previous profile,n/a,detect
 R023,argo_synthetic_arabian_sea_2024_2025.nc,profile_index,331,,,,JULD,timestamp_jump_forward,143.8383,183.8383,timestamp_monotonic,"+40 days, later than its successor",n/a,detect
 R024,argo_synthetic_arabian_sea_2024_2025.nc,profile_index,34,,,,JULD,timestamp_non_monotonic,347.9872,317.9872,timestamp_monotonic,"-30 days, earlier than two predecessors",n/a,detect
-R025,argo_synthetic_arabian_sea_2024_2025.nc,profile_index,845,76,,,TEMP,stuck_value,5.3063,5.3063,none,17 identical values in a row,n/a,not_covered
-R026,argo_synthetic_arabian_sea_2024_2025.nc,profile_index,473,65,,,TEMP,stuck_value,7.0729,7.0729,none,11 identical values in a row,n/a,not_covered
-R027,argo_synthetic_arabian_sea_2024_2025.nc,profile_index,309,72,,,TEMP,stuck_value,6.118,6.118,none,12 identical values in a row,n/a,not_covered
-R028,argo_synthetic_arabian_sea_2024_2025.nc,profile_index,565,,,,PSAL,salinity_drift,,+0.15 psu over the last 25 cycles of SYN-A009,none,"float SYN-A009, profiles 565..589",n/a,not_covered
-R029,argo_synthetic_arabian_sea_2024_2025.nc,profile_index,814,,,,PRES,pressure_offset,,+4 dbar on every profile of SYN-A013 from cycle 11,none,"float SYN-A013, profiles 814..876",n/a,not_covered
+R025,argo_synthetic_arabian_sea_2024_2025.nc,profile_index,845,76,,,TEMP,stuck_value,5.3063,5.3063,stuck_value,17 identical values in a row,n/a,detect
+R026,argo_synthetic_arabian_sea_2024_2025.nc,profile_index,473,65,,,TEMP,stuck_value,7.0729,7.0729,stuck_value,11 identical values in a row,n/a,detect
+R027,argo_synthetic_arabian_sea_2024_2025.nc,profile_index,309,72,,,TEMP,stuck_value,6.118,6.118,stuck_value,12 identical values in a row,n/a,detect
+R028,argo_synthetic_arabian_sea_2024_2025.nc,profile_index,565,,,,PSAL,salinity_drift,,+0.15 psu over the last 25 cycles of SYN-A009,salinity_drift,"float SYN-A009, profiles 565..589",n/a,detect
+R029,argo_synthetic_arabian_sea_2024_2025.nc,profile_index,814,,,,PRES,pressure_offset,,+4 dbar on every profile of SYN-A013 from cycle 11,pressure_offset,"float SYN-A013, profiles 814..876",n/a,detect
 R030,argo_synthetic_bay_of_bengal_2024_2025.nc,profile_index,803,15,,,TEMP,spike,18.5857,3.5857,spike,2.50 x the shallow temperature threshold,well_above,detect
 R031,argo_synthetic_bay_of_bengal_2024_2025.nc,profile_index,24,93,,,TEMP,spike,2.8114,-2.1886,spike,2.50 x the deep temperature threshold,just_above,detect
 R032,argo_synthetic_bay_of_bengal_2024_2025.nc,profile_index,609,5,,,TEMP,spike,27.6209,12.6209,spike,2.50 x the shallow temperature threshold,well_above,detect
@@ -45,16 +45,16 @@ R043,argo_synthetic_bay_of_bengal_2024_2025.nc,profile_index,534,,,,LATITUDE/LON
 R044,argo_synthetic_bay_of_bengal_2024_2025.nc,profile_index,9,,,,JULD,timestamp_duplicate,110.2042,99.9652,timestamp_monotonic,same time as the previous profile,n/a,detect
 R045,argo_synthetic_bay_of_bengal_2024_2025.nc,profile_index,47,,,,JULD,timestamp_jump_forward,500.0612,540.0612,timestamp_monotonic,"+40 days, later than its successor",n/a,detect
 R046,argo_synthetic_bay_of_bengal_2024_2025.nc,profile_index,357,,,,JULD,timestamp_non_monotonic,173.9238,143.9238,timestamp_monotonic,"-30 days, earlier than two predecessors",n/a,detect
-R047,argo_synthetic_bay_of_bengal_2024_2025.nc,profile_index,814,76,,,TEMP,stuck_value,5.0188,5.0188,none,14 identical values in a row,n/a,not_covered
-R048,argo_synthetic_bay_of_bengal_2024_2025.nc,profile_index,725,75,,,TEMP,stuck_value,5.1465,5.1465,none,11 identical values in a row,n/a,not_covered
-R049,argo_synthetic_bay_of_bengal_2024_2025.nc,profile_index,476,,,,PSAL,salinity_drift,,+0.15 psu over the last 25 cycles of SYN-B008,none,"float SYN-B008, profiles 476..500",n/a,not_covered
+R047,argo_synthetic_bay_of_bengal_2024_2025.nc,profile_index,814,76,,,TEMP,stuck_value,5.0188,5.0188,stuck_value,14 identical values in a row,n/a,detect
+R048,argo_synthetic_bay_of_bengal_2024_2025.nc,profile_index,725,75,,,TEMP,stuck_value,5.1465,5.1465,stuck_value,11 identical values in a row,n/a,detect
+R049,argo_synthetic_bay_of_bengal_2024_2025.nc,profile_index,476,,,,PSAL,salinity_drift,,+0.15 psu over the last 25 cycles of SYN-B008,salinity_drift,"float SYN-B008, profiles 476..500",n/a,detect
 R050,argo_synthetic_equatorial_2024_2025.nc,profile_index,134,35,,,TEMP,spike,13.0286,31.0286,spike,3.00 x the shallow temperature threshold,well_above,detect
 R051,argo_synthetic_equatorial_2024_2025.nc,profile_index,130,88,,,TEMP,spike,3.3995,8.3995,spike,2.50 x the deep temperature threshold,just_above,detect
 R052,argo_synthetic_equatorial_2024_2025.nc,profile_index,220,24,,,PSAL,spike,35.4452,37.2452,spike,2.00 x the shallow salinity threshold,just_above,detect
 R053,argo_synthetic_equatorial_2024_2025.nc,profile_index,110,9,,,PSAL,out_of_range,35.6383,52.0,global_range,salinity valid_max exceeded,just_above_global,detect
 R054,argo_synthetic_equatorial_2024_2025.nc,profile_index,72,6,,,TEMP,missing,28.4234,(fill),missing_value,"value replaced by the fill value, flag left as 1",n/a,detect
 R055,argo_synthetic_equatorial_2024_2025.nc,profile_index,14,78,,,TEMP,density_inversion,4.7919,5.1919,density_inversion,deep +0.4 degC,just_above,detect
-R056,argo_synthetic_equatorial_2024_2025.nc,profile_index,124,79,,,TEMP,stuck_value,4.6866,4.6866,none,12 identical values in a row,n/a,not_covered
+R056,argo_synthetic_equatorial_2024_2025.nc,profile_index,124,79,,,TEMP,stuck_value,4.6866,4.6866,stuck_value,12 identical values in a row,n/a,detect
 R057,ctd_casts_synthetic_cruise01_2024.csv,csv_data_row,4800,102,SYN-C119,360.0,temp_C,spike,10.6942,28.6942,spike,3.00 x the threshold,just_above,detect
 R058,ctd_casts_synthetic_cruise01_2024.csv,csv_data_row,6416,152,SYN-C125,720.0,temp_C,spike,6.079,2.079,spike,2.00 x the threshold,just_above,detect
 R059,ctd_casts_synthetic_cruise01_2024.csv,csv_data_row,3999,84,SYN-C116,270.0,sal_PSU,out_of_range,35.3526,52.0,global_range,salinity valid_max exceeded,just_above_global,detect
@@ -79,14 +79,14 @@ R077,buoy_met_wave_synthetic_AS01_2024_2025.csv,csv_data_row,5073,,,,airtemp_C,s
 R078,buoy_met_wave_synthetic_AS01_2024_2025.csv,csv_data_row,1767,,,,wspd_ms,out_of_range,2.79,65.0,global_range,wind speed valid_max exceeded,just_above_global,detect
 R079,buoy_met_wave_synthetic_AS01_2024_2025.csv,csv_data_row,3473,,,,lat/lon,position_on_land,"15.0,68.0","25.200,68.500",position_on_land,"Sindh, Pakistan",n/a,detect
 R080,buoy_met_wave_synthetic_AS01_2024_2025.csv,csv_data_row,5785,,,,time_utc,timestamp_duplicate,2024-09-05T02:00:00Z,2024-09-05T01:00:00Z,timestamp_monotonic,,n/a,detect
-R081,buoy_met_wave_synthetic_AS01_2024_2025.csv,csv_data_row,8829,,,,rh_pct,stuck_value,62.0,62.0,none,relative humidity stuck for 41 hours,n/a,not_covered
+R081,buoy_met_wave_synthetic_AS01_2024_2025.csv,csv_data_row,8829,,,,rh_pct,stuck_value,62.0,62.0,stuck_value,relative humidity stuck for 41 hours,n/a,detect
 R082,buoy_met_wave_synthetic_AS02_2024_2025.csv,csv_data_row,13548,,,,hs_m,spike,2.42,6.42,spike,2.00 x 2.0,just_above,detect
 R083,buoy_met_wave_synthetic_AS02_2024_2025.csv,csv_data_row,3591,,,,sst_C,spike,27.3,31.8,spike,3.00 x 1.5,just_above,detect
 R084,buoy_met_wave_synthetic_AS02_2024_2025.csv,csv_data_row,8172,,,,wspd_ms,spike,4.89,24.89,spike,2.00 x 10.0,just_above,detect
 R085,buoy_met_wave_synthetic_AS02_2024_2025.csv,csv_data_row,2474,,,,wspd_ms,out_of_range,4.11,65.0,global_range,wind speed valid_max exceeded,just_above_global,detect
 R086,buoy_met_wave_synthetic_AS02_2024_2025.csv,csv_data_row,2633,,,,lat/lon,position_invalid,19.0,90.5,position_range,latitude beyond 90 by 0.5,just_above_global,detect
 R087,buoy_met_wave_synthetic_AS02_2024_2025.csv,csv_data_row,4945,,,,time_utc,timestamp_jump_forward,2024-07-31T21:00:00Z,2024-08-17T13:00:00Z,timestamp_monotonic,+400 h,n/a,detect
-R088,buoy_met_wave_synthetic_AS02_2024_2025.csv,csv_data_row,8641,,,,sst_C,sensor_drift,,+1.6 degC by the end,none,slow warm drift of the sea temperature sensor,n/a,not_covered
+R088,buoy_met_wave_synthetic_AS02_2024_2025.csv,csv_data_row,8641,,,,sst_C,sensor_drift,,+1.6 degC by the end,sea_temperature_drift,slow warm drift of the sea temperature sensor,n/a,detect
 R089,buoy_met_wave_synthetic_AS03_2024_2025.csv,csv_data_row,2494,,,,hs_m,spike,1.33,7.33,spike,3.00 x 2.0,just_above,detect
 R090,buoy_met_wave_synthetic_AS03_2024_2025.csv,csv_data_row,6557,,,,sst_C,spike,28.67,30.77,spike,1.40 x 1.5,just_above,detect
 R091,buoy_met_wave_synthetic_AS03_2024_2025.csv,csv_data_row,1137,,,,wspd_ms,out_of_range,3.58,65.0,global_range,wind speed valid_max exceeded,just_above_global,detect
@@ -95,6 +95,6 @@ R093,buoy_met_wave_synthetic_BB01_2024_2025.csv,csv_data_row,7914,,,,sst_C,spike
 R094,buoy_met_wave_synthetic_BB01_2024_2025.csv,csv_data_row,8629,,,,wspd_ms,spike,4.58,18.58,spike,1.40 x 10.0,just_above,detect
 R095,buoy_met_wave_synthetic_BB01_2024_2025.csv,csv_data_row,9717,,,,wspd_ms,out_of_range,1.59,65.0,global_range,wind speed valid_max exceeded,just_above_global,detect
 R096,buoy_met_wave_synthetic_BB01_2024_2025.csv,csv_data_row,4730,,,,time_utc,timestamp_duplicate,2024-07-18T14:00:00Z,2024-07-18T13:00:00Z,timestamp_monotonic,,n/a,detect
-R097,buoy_met_wave_synthetic_BB01_2024_2025.csv,csv_data_row,8603,,,,rh_pct,stuck_value,73.9,73.9,none,relative humidity stuck for 41 hours,n/a,not_covered
+R097,buoy_met_wave_synthetic_BB01_2024_2025.csv,csv_data_row,8603,,,,rh_pct,stuck_value,73.9,73.9,stuck_value,relative humidity stuck for 41 hours,n/a,detect
 R098,buoy_met_wave_synthetic_BB02_2024_2025.csv,csv_data_row,13880,,,,hs_m,spike,2.04,8.04,spike,3.00 x 2.0,just_above,detect
 R099,buoy_met_wave_synthetic_BB02_2024_2025.csv,csv_data_row,15509,,,,sst_C,spike,28.21,32.71,spike,3.00 x 1.5,just_above,detect

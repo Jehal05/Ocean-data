@@ -27,6 +27,12 @@ def load_config(path: Path | None = None) -> dict:
     _need_rationale("regional_range", cfg["regional_range"])
     _need_rationale("spike.profile.variables", cfg["spike"]["profile"]["variables"])
     _need_rationale("spike.timeseries", cfg["spike"]["timeseries"])
+    if "stuck_value" in cfg:
+        _need_rationale("stuck_value.profile.variables", cfg["stuck_value"]["profile"]["variables"])
+        _need_rationale("stuck_value.timeseries.variables", cfg["stuck_value"]["timeseries"]["variables"])
+        for key in ("stuck_value", "salinity_drift", "pressure_offset", "sea_temperature_drift"):
+            if not cfg.get(key, {}).get("rationale") or not cfg[key].get("source"):
+                raise ConfigError(f"qc_config: '{key}' needs a rationale and a source")
     for name, spec in cfg["regional_range"].items():
         if not spec["min"] < spec["max"]:
             raise ConfigError(f"qc_config: regional_range.{name} has min >= max")

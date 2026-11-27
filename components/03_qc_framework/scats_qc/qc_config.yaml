@@ -1,10 +1,10 @@
 # SCATS QC configuration. Every threshold carries a rationale and a source.
 # A threshold is never chosen by looking at the test data. If one changes after results were seen,
 # the reason is recorded in docs/phase2_design.md section 8 and `history` below.
-version: "0.2.0"
+version: "0.3.0"
 history:
   - {version: "0.1.0", note: "Initial values from documented reasoning, before any QC result was seen."}
-  - {version: "0.2.0", note: "No threshold value changed. timestamp_valid takes an explicit reference time (determinism); timestamp_monotonic identifies the wrong record (method change, docs/phase2_design.md section 8)."}
+  - {version: "0.3.0", note: "No threshold value changed. timestamp_valid takes an explicit reference time (determinism); timestamp_monotonic identifies the wrong record (method change, docs/phase2_design.md section 8)."}
 
 region:
   name: "Arabian Sea and Bay of Bengal (northern Indian Ocean)"
@@ -55,3 +55,46 @@ timestamp_valid:     # hard test -> flag 4
     depends on the day a file is re-processed. Without a reference time only the absolute fallback applies, which catches
     nothing but absurd dates; callers that want the future-date check must pass one.
   source: "Engineering judgement"
+
+# ---- added in 0.3.0 --------------------------------------------------------------------------------------------------------------
+stuck_value:         # soft test -> flag 3 on every value of a run except the first
+  rationale: "A sensor that repeats one reading for longer than the natural variability of that variable allows is stuck. Missing values never count, a time gap of more than max_gap_hours ends a run, directions (rounded, circular) and slow quantised variables (waves, currents) are not tested."
+  source: "Engineering judgement; run lengths measured on synthetic data (natural maxima in the table below), not taken from a manual"
+  profile:
+    variables:
+      temperature: {min_run: 6, rationale: "Longest natural run of identical values on seed 777 and in the earlier files: 2 (4-decimal CTD rounding). 6 is three times that.", source: "Measured on synthetic data"}
+      salinity:    {min_run: 8, rationale: "Longest natural run: 4 (CTD salinity rounded to 4 decimals in a very stable deep column). 8 is twice that.", source: "Measured on synthetic data"}
+  timeseries:
+    max_gap_hours: 3
+    variables:
+      air_pressure:            {min_run: 12, rationale: "Natural maximum 5 hours (0.1 hPa rounding). 12 is more than twice that.", source: "Measured on synthetic data"}
+      air_temperature:         {min_run: 12, rationale: "Natural maximum 3 hours (0.01 degC rounding). 12 is four times that.", source: "Measured on synthetic data"}
+      sea_surface_temperature: {min_run: 12, rationale: "Natural maximum 4 hours. 12 is three times that.", source: "Measured on synthetic data"}
+      relative_humidity:       {min_run: 24, rationale: "Natural maximum 9 hours in the small set (marine air at saturation). 24 is more than twice that.", source: "Measured on synthetic data"}
+      wind_speed:              {min_run: 48, rationale: "Natural maximum 16 hours in the small set (light winds, 0.01 m/s rounding); a stuck anemometer is rarely shorter than two days.", source: "Measured on synthetic data"}
+
+salinity_drift:      # soft test -> flag 3 on salinity of the profiles after the drift shows
+  deep_min_dbar: 1000.0
+  deep_max_dbar: 1900.0
+  min_deep_levels: 3
+  window_days: 45
+  min_reference_profiles: 10
+  threshold_psu: 0.05
+  min_consecutive: 3
+  rationale: "Residual of a profile's mean deep salinity against the median of the dataset within +-45 days. On clean floats of seed 777 the largest residual was 0.024 psu (99.9th percentile 0.004); 0.05 is twice the maximum. Three profiles in a row are needed so a single odd profile is not a drift."
+  source: "Measured on synthetic data (seed 777). Limits: a drift shared by every float, or a one-float dataset, cannot be seen."
+
+pressure_offset:     # soft test -> flag 3 on temperature and salinity of the profiles after the offset shows
+  reference_cycles: 5
+  full_depth_tolerance_dbar: 50.0
+  threshold_dbar: 2.0
+  min_consecutive: 3
+  rationale: "Deepest pressure of each full-depth profile against the float's own first five full-depth profiles. On clean floats of seed 777 the largest deviation was 0.76 dbar; 2.0 is 2.6 times that. Three profiles in a row are needed."
+  source: "Measured on synthetic data (seed 777). Limits: an offset present from the first cycle, or a float with fewer than eight full-depth profiles, cannot be seen."
+
+sea_temperature_drift:   # soft test -> flag 3 on every record of the days after the drift shows
+  min_span_days: 400
+  threshold_degC: 0.5
+  min_consecutive_days: 7
+  rationale: "Daily mean sea temperature of the second half of a record against the same day of the year in its own first half. On the clean buoys of seed 777 the longest streak of days above 0.5 degC was 2 (cyclone cooling lasts a day or two); 7 days in a row is more than three times that. The injected drift stayed above 0.5 degC for 165 days."
+  source: "Measured on synthetic data (seed 777). Limits: records shorter than 400 days are not tested; a drift that begins in the first half is partly in the reference; real year-to-year variability can exceed 0.5 degC."

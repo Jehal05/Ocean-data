@@ -116,15 +116,15 @@ def test_one_failing_build_does_not_stop_the_others(monkeypatch):
 # ---------------------------------------------------------------- lineage --
 def test_the_lineage_names_exactly_what_the_product_came_from():
     from scats_products import code_sha256, load_config
-    src = A.register(A.tiny_profiles(), "p1", review_version=7, qc_version="0.2.0")
+    src = A.register(A.tiny_profiles(), "p1", review_version=7, qc_version=A.current_qc_version())
     res = build("p1", "binned_profile")
     lin, code, cfg, ver, uri = sql("SELECT lineage, code_sha256, config_sha256, version, uri FROM derived_product")[0]
     assert uri == "s3://derived/binned_profile/p1/v1.zarr" == res.uri and ver == 1
     assert code == code_sha256() and cfg == load_config().sha256
     assert lin["source"]["store_manifest_sha256"] == src["manifest_sha256"] and lin["source"]["store_content_sha256"] == src["content_sha256"]
-    assert lin["source"]["review_version"] == 7 and lin["source"]["review_id"] == src["review_id"] and lin["source"]["qc_config_version"] == "0.2.0"
+    assert lin["source"]["review_version"] == 7 and lin["source"]["review_id"] == src["review_id"] and lin["source"]["qc_config_version"] == A.current_qc_version()
     from scats_common.qc_config_ref import qc_config_sha256_for
-    assert lin["source"]["qc_config_sha256"] == qc_config_sha256_for("0.2.0") and len(lin["source"]["qc_config_sha256"]) == 64
+    assert lin["source"]["qc_config_sha256"] == qc_config_sha256_for(A.current_qc_version()) and len(lin["source"]["qc_config_sha256"]) == 64
     assert lin["flags_used"] == [1, 2] and lin["parameters"]["depth_bin_edges_m"][0] == 0 and lin["code_sha256"] == code
     # the same record is inside the Zarr store itself
     from scats_store import S3Store, read_store

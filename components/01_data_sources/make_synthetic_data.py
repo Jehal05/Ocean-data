@@ -279,6 +279,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--profile", choices=("small", "realistic"), default="small",
                     help="small = the 90-day demo set used by unit tests (data/raw); realistic = 2 years, 40 floats, 6 cruises, 5 buoys (data/realistic)")
+    ap.add_argument("--seed", type=int, default=None, help="realistic profile only: another random seed (default: the published one); used to tune QC thresholds on data the answer key of the published seed never saw")
     ap.add_argument("--out", type=Path, default=None, help="default: data/raw (small) or data/realistic (realistic)")
     args = ap.parse_args()
     if args.profile == "realistic":
@@ -286,7 +287,12 @@ def main():
         spec = importlib.util.spec_from_file_location("realistic_data", Path(__file__).with_name("realistic_data.py"))
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        mod.run(args.out or Path("data/realistic"), Path("data/blind_errors/realistic/answer_key.csv"))
+        if args.seed is not None:
+            if args.out is None:
+                ap.error("--seed needs --out, so the published set in data/realistic is never overwritten")
+            mod.run(args.out, args.out / "answer_key" / "answer_key.csv", args.seed)
+        else:
+            mod.run(args.out or Path("data/realistic"), Path("data/blind_errors/realistic/answer_key.csv"))
         return
     args.out = args.out or Path("data/raw")
     rng = np.random.default_rng(SEED)

@@ -24,38 +24,19 @@
   },
   "argo_synthetic_equatorial_2024_2025": {
    "2": 1933,
-   "3": 1010,
+   "3": 1021,
    "4": 339,
    "9": 55
   },
-  "ctd_casts_synthetic_cruise04_2025": {
-   "3": 12,
-   "9": 1
-  },
   "argo_synthetic_arabian_sea_2024_2025": {
-   "2": 9193,
-   "3": 4809,
+   "2": 8759,
+   "3": 17942,
    "4": 1633,
    "9": 340
-  },
-  "ctd_casts_synthetic_cruise03_2024": {
-   "3": 11,
-   "4": 1
-  },
-  "argo_synthetic_bay_of_bengal_2024_2025": {
-   "2": 6857,
-   "3": 3529,
-   "4": 1237,
-   "9": 207
   },
   "ctd_casts_synthetic_cruise02_2024": {
    "3": 4,
    "9": 1
-  },
-  "buoy_met_wave_synthetic_bb01_2024_2025": {
-   "3": 4,
-   "4": 1,
-   "9": 436
   },
   "ctd_casts_synthetic_cruise01_2024": {
    "3": 15,
@@ -70,18 +51,37 @@
    "3": 7,
    "4": 1
   },
+  "ctd_casts_synthetic_cruise04_2025": {
+   "3": 12,
+   "9": 1
+  },
+  "argo_synthetic_bay_of_bengal_2024_2025": {
+   "2": 6791,
+   "3": 5271,
+   "4": 1237,
+   "9": 207
+  },
+  "ctd_casts_synthetic_cruise03_2024": {
+   "3": 11,
+   "4": 1
+  },
   "buoy_met_wave_synthetic_as01_2024_2025": {
-   "3": 5,
+   "3": 45,
    "4": 2,
    "9": 281
   },
   "buoy_met_wave_synthetic_as02_2024_2025": {
-   "3": 4,
+   "3": 5876,
    "4": 2,
    "9": 337
   },
   "ctd_casts_synthetic_cruise06_2025": {
    "3": 4
+  },
+  "buoy_met_wave_synthetic_bb01_2024_2025": {
+   "3": 44,
+   "4": 1,
+   "9": 436
   }
  },
  "per_type": {
@@ -117,23 +117,43 @@
    "total": 2,
    "detected": 2
   },
+  "stuck_value": {
+   "total": 8,
+   "detected": 8
+  },
+  "salinity_drift": {
+   "total": 2,
+   "detected": 2
+  },
+  "pressure_offset": {
+   "total": 1,
+   "detected": 1
+  },
   "position_invalid": {
    "total": 2,
    "detected": 2
+  },
+  "sensor_drift": {
+   "total": 1,
+   "detected": 1
   }
  },
- "recall": "87/87",
- "misses": [],
- "not_covered_by_qc": {
-  "stuck_value": 8,
-  "salinity_drift": 2,
-  "pressure_offset": 1,
-  "sensor_drift": 1
+ "recall": "99/99",
+ "share_of_drifted_profiles_flagged": {
+  "salinity_drift": [
+   0.6,
+   0.68
+  ],
+  "pressure_offset": [
+   0.9
+  ]
  },
+ "misses": [],
+ "not_covered_by_qc": {},
  "unexpected_flag_3_4": {
   "provider_flag_by_dataset": {
-   "argo_synthetic_arabian_sea_2024_2025": 6372,
-   "argo_synthetic_bay_of_bengal_2024_2025": 4717,
+   "argo_synthetic_arabian_sea_2024_2025": 6149,
+   "argo_synthetic_bay_of_bengal_2024_2025": 4687,
    "argo_synthetic_equatorial_2024_2025": 1329
   },
   "collateral_by_test": {
@@ -160,21 +180,21 @@
   "ctd_casts_synthetic_cruise06_2025": 10860
  },
  "ingest_seconds": {
-  "argo_synthetic_arabian_sea_2024_2025.nc": 1.71,
-  "argo_synthetic_bay_of_bengal_2024_2025.nc": 0.66,
-  "argo_synthetic_equatorial_2024_2025.nc": 0.23,
-  "bathymetry_synthetic_0p1deg_indian_ocean.nc": 0.21,
-  "buoy_met_wave_synthetic_AS01_2024_2025.csv": 3.42,
-  "buoy_met_wave_synthetic_AS02_2024_2025.csv": 3.6,
-  "buoy_met_wave_synthetic_AS03_2024_2025.csv": 3.68,
-  "buoy_met_wave_synthetic_BB01_2024_2025.csv": 3.42,
-  "buoy_met_wave_synthetic_BB02_2024_2025.csv": 3.09,
-  "ctd_casts_synthetic_cruise01_2024.csv": 0.08,
-  "ctd_casts_synthetic_cruise02_2024.csv": 0.07,
-  "ctd_casts_synthetic_cruise03_2024.csv": 0.08,
-  "ctd_casts_synthetic_cruise04_2025.csv": 0.09,
-  "ctd_casts_synthetic_cruise05_2025.csv": 0.13,
-  "ctd_casts_synthetic_cruise06_2025.csv": 0.08,
-  "sst_synthetic_0p25deg_2024_2025.nc": 33.84
+  "argo_synthetic_arabian_sea_2024_2025.nc": 2.99,
+  "argo_synthetic_bay_of_bengal_2024_2025.nc": 1.12,
+  "argo_synthetic_equatorial_2024_2025.nc": 0.39,
+  "bathymetry_synthetic_0p1deg_indian_ocean.nc": 0.31,
+  "buoy_met_wave_synthetic_AS01_2024_2025.csv": 3.75,
+  "buoy_met_wave_synthetic_AS02_2024_2025.csv": 3.97,
+  "buoy_met_wave_synthetic_AS03_2024_2025.csv": 3.86,
+  "buoy_met_wave_synthetic_BB01_2024_2025.csv": 3.59,
+  "buoy_met_wave_synthetic_BB02_2024_2025.csv": 4.15,
+  "ctd_casts_synthetic_cruise01_2024.csv": 0.16,
+  "ctd_casts_synthetic_cruise02_2024.csv": 0.19,
+  "ctd_casts_synthetic_cruise03_2024.csv": 0.2,
+  "ctd_casts_synthetic_cruise04_2025.csv": 0.17,
+  "ctd_casts_synthetic_cruise05_2025.csv": 0.18,
+  "ctd_casts_synthetic_cruise06_2025.csv": 0.16,
+  "sst_synthetic_0p25deg_2024_2025.nc": 39.21
  }
 }

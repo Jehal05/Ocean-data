@@ -1,7 +1,7 @@
 # Phase 2 QC score (BLIND error set)
 
 Database: local stand-in PostgreSQL 16 WITHOUT PostGIS (tests/db_stub.py)
-QC config version: 0.2.0
+QC config version: 0.3.0
 
 **Recall: 47/47**   |   false positives in error files: 36   |   collateral density flags: 36 around 25 culprit cells   |   flags 3/4 on the five clean raw files: 0
 

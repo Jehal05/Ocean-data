@@ -1,0 +1,201 @@
+{
+ "observations": {
+  "argo_synthetic_equatorial_2024_2025": 298,
+  "argo_synthetic_bay_of_bengal_2024_2025": 915,
+  "argo_synthetic_arabian_sea_2024_2025": 1311,
+  "buoy_met_wave_synthetic_as03_2024_2025": 17384,
+  "sst_synthetic_0p25deg_2024_2025": 731,
+  "ctd_casts_synthetic_cruise01_2024": 26,
+  "buoy_met_wave_synthetic_as02_2024_2025": 17364,
+  "ctd_casts_synthetic_cruise03_2024": 30,
+  "buoy_met_wave_synthetic_as01_2024_2025": 17294,
+  "bathymetry_synthetic_0p1deg_indian_ocean": 1,
+  "buoy_met_wave_synthetic_bb01_2024_2025": 16762,
+  "ctd_casts_synthetic_cruise05_2025": 24,
+  "ctd_casts_synthetic_cruise06_2025": 20,
+  "buoy_met_wave_synthetic_bb02_2024_2025": 17249,
+  "ctd_casts_synthetic_cruise02_2024": 22,
+  "ctd_casts_synthetic_cruise04_2025": 28
+ },
+ "flags_by_value": {
+  "buoy_met_wave_synthetic_as03_2024_2025": {
+   "3": 3,
+   "9": 534
+  },
+  "argo_synthetic_equatorial_2024_2025": {
+   "2": 2063,
+   "3": 998,
+   "4": 367,
+   "9": 49
+  },
+  "argo_synthetic_arabian_sea_2024_2025": {
+   "2": 8587,
+   "3": 12874,
+   "4": 1553,
+   "9": 256
+  },
+  "ctd_casts_synthetic_cruise02_2024": {
+   "3": 4,
+   "9": 1
+  },
+  "ctd_casts_synthetic_cruise01_2024": {
+   "3": 14,
+   "4": 2,
+   "9": 1
+  },
+  "buoy_met_wave_synthetic_bb02_2024_2025": {
+   "3": 2,
+   "9": 334
+  },
+  "ctd_casts_synthetic_cruise05_2025": {
+   "3": 7,
+   "4": 1
+  },
+  "ctd_casts_synthetic_cruise04_2025": {
+   "3": 12,
+   "9": 1
+  },
+  "argo_synthetic_bay_of_bengal_2024_2025": {
+   "2": 6172,
+   "3": 4479,
+   "4": 1115,
+   "9": 177
+  },
+  "ctd_casts_synthetic_cruise03_2024": {
+   "3": 11,
+   "4": 1
+  },
+  "buoy_met_wave_synthetic_as01_2024_2025": {
+   "3": 45,
+   "4": 2,
+   "9": 430
+  },
+  "buoy_met_wave_synthetic_as02_2024_2025": {
+   "3": 5903,
+   "4": 2,
+   "9": 313
+  },
+  "ctd_casts_synthetic_cruise06_2025": {
+   "3": 4
+  },
+  "buoy_met_wave_synthetic_bb01_2024_2025": {
+   "3": 44,
+   "4": 1,
+   "9": 330
+  }
+ },
+ "per_type": {
+  "spike": {
+   "total": 42,
+   "detected": 42
+  },
+  "out_of_range": {
+   "total": 13,
+   "detected": 13
+  },
+  "missing": {
+   "total": 7,
+   "detected": 7
+  },
+  "density_inversion": {
+   "total": 9,
+   "detected": 9
+  },
+  "position_on_land": {
+   "total": 5,
+   "detected": 5
+  },
+  "timestamp_duplicate": {
+   "total": 4,
+   "detected": 4
+  },
+  "timestamp_jump_forward": {
+   "total": 3,
+   "detected": 3
+  },
+  "timestamp_non_monotonic": {
+   "total": 2,
+   "detected": 2
+  },
+  "stuck_value": {
+   "total": 8,
+   "detected": 8
+  },
+  "salinity_drift": {
+   "total": 2,
+   "detected": 2
+  },
+  "pressure_offset": {
+   "total": 1,
+   "detected": 1
+  },
+  "position_invalid": {
+   "total": 2,
+   "detected": 2
+  },
+  "sensor_drift": {
+   "total": 1,
+   "detected": 1
+  }
+ },
+ "recall": "99/99",
+ "share_of_drifted_profiles_flagged": {
+  "salinity_drift": [
+   0.6,
+   0.52
+  ],
+  "pressure_offset": [
+   0.85
+  ]
+ },
+ "misses": [],
+ "not_covered_by_qc": {},
+ "unexpected_flag_3_4": {
+  "provider_flag_by_dataset": {
+   "argo_synthetic_arabian_sea_2024_2025": 5844,
+   "argo_synthetic_bay_of_bengal_2024_2025": 4185,
+   "argo_synthetic_equatorial_2024_2025": 1335
+  },
+  "collateral_by_test": {
+   "density_inversion": 110,
+   "timestamp_monotonic": 1
+  },
+  "natural_by_test_and_dataset": {},
+  "natural_total_by_test": {},
+  "rule": "collateral = raised by the test that explains it, within +-1 level or +-1 record of an injected fault of the family that test reacts to; natural = every other flag 3/4 that is not the provider's"
+ },
+ "data_cells": {
+  "argo_synthetic_arabian_sea_2024_2025": 269430,
+  "argo_synthetic_bay_of_bengal_2024_2025": 187901,
+  "argo_synthetic_equatorial_2024_2025": 61515,
+  "buoy_met_wave_synthetic_as01_2024_2025": 189804,
+  "buoy_met_wave_synthetic_as02_2024_2025": 190691,
+  "buoy_met_wave_synthetic_as03_2024_2025": 190690,
+  "buoy_met_wave_synthetic_bb01_2024_2025": 184052,
+  "buoy_met_wave_synthetic_bb02_2024_2025": 189405,
+  "ctd_casts_synthetic_cruise01_2024": 20357,
+  "ctd_casts_synthetic_cruise02_2024": 15905,
+  "ctd_casts_synthetic_cruise03_2024": 27090,
+  "ctd_casts_synthetic_cruise04_2025": 23603,
+  "ctd_casts_synthetic_cruise05_2025": 18792,
+  "ctd_casts_synthetic_cruise06_2025": 10860
+ },
+ "ingest_seconds": {
+  "argo_synthetic_arabian_sea_2024_2025.nc": 2.85,
+  "argo_synthetic_bay_of_bengal_2024_2025.nc": 0.99,
+  "argo_synthetic_equatorial_2024_2025.nc": 0.36,
+  "bathymetry_synthetic_0p1deg_indian_ocean.nc": 0.37,
+  "buoy_met_wave_synthetic_AS01_2024_2025.csv": 3.88,
+  "buoy_met_wave_synthetic_AS02_2024_2025.csv": 3.96,
+  "buoy_met_wave_synthetic_AS03_2024_2025.csv": 3.58,
+  "buoy_met_wave_synthetic_BB01_2024_2025.csv": 3.22,
+  "buoy_met_wave_synthetic_BB02_2024_2025.csv": 4.15,
+  "ctd_casts_synthetic_cruise01_2024.csv": 0.19,
+  "ctd_casts_synthetic_cruise02_2024.csv": 0.16,
+  "ctd_casts_synthetic_cruise03_2024.csv": 0.17,
+  "ctd_casts_synthetic_cruise04_2025.csv": 0.2,
+  "ctd_casts_synthetic_cruise05_2025.csv": 0.19,
+  "ctd_casts_synthetic_cruise06_2025.csv": 0.16,
+  "sst_synthetic_0p25deg_2024_2025.nc": 38.27
+ }
+}

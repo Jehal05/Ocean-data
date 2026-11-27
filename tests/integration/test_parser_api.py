@@ -34,7 +34,7 @@ def clean():
 def test_health_reports_limited_role(client):
     j = client.get("/health").json()
     assert j["status"] == "ok" and j["database_role"] == "scats_ingest" and j["database_role_is_superuser"] is False
-    assert j["qc_tests"] == 10 and j["parsers"] == 5
+    assert j["qc_tests"] == 14 and j["parsers"] == 5
 
 
 def test_parsers_listing(client):

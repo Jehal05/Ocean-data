@@ -273,7 +273,7 @@ def test_products_are_listed_with_their_kind_and_hide_stale_ones(world):
 # ================================================================== metadata ==
 def test_metadata_carries_what_a_user_needs_to_cite(world):
     d = get(world, f"/datasets/{BUOY}").json()
-    assert len(d["data_version"]) == 64 and d["product_version"] is None and d["qc_config_version"] == "0.2.0" and len(d["qc_config_sha256"]) == 64
+    assert len(d["data_version"]) == 64 and d["product_version"] is None and d["qc_config_version"] == A.current_qc_version() and len(d["qc_config_sha256"]) == 64
     assert "store_uri" not in d and d["stale"] is False
     p = get(world, f"/products/series_daily__{BUOY}").json()
     assert p["product_version"] == 1 and p["flags_used"] == [1, 2] and p["lineage"]["source"]["dataset_key"] == BUOY and p["versions"][0]["version"] == 1
@@ -297,7 +297,7 @@ def source(key, bucket="standardised", prefix_of=None):
 
 def test_subset_answers_carry_the_citation_fields(world):
     b = get(world, f"/datasets/{BUOY}/subset", page_size=5).json()
-    assert b["data_version"] == get(world, f"/datasets/{BUOY}").json()["data_version"] and b["qc_config_version"] == "0.2.0" and len(b["qc_config_sha256"]) == 64
+    assert b["data_version"] == get(world, f"/datasets/{BUOY}").json()["data_version"] and b["qc_config_version"] == A.current_qc_version() and len(b["qc_config_sha256"]) == 64
     assert b["filter"] == {"quality": "good"} and b["product_version"] is None and "stale" in b and b["units"]["wind_speed"] == "m s-1"
     p = get(world, f"/products/series_hourly__{BUOY}/subset", page_size=2).json()
     assert p["product_version"] == 1 and p["flags_used"] == [1, 2] and p["filter"] == {"quality": "good"}

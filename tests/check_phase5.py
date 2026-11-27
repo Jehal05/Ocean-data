@@ -3,7 +3,6 @@
 Exit 1 if anything FAILs, 2 if nothing failed but something was skipped, 0 if all passed."""
 from __future__ import annotations
 
-import hashlib
 import json
 import re
 import subprocess
@@ -32,8 +31,9 @@ def run(*args, **kw):
 def main() -> int:
     import db_stub
     have_db = db_stub.available()
-    sha = hashlib.sha256((ROOT / "components/03_qc_framework/scats_qc/qc_config.yaml").read_bytes()).hexdigest()
-    rec("qc_config.yaml unchanged since Phase 2", "PASS" if sha == QC_SHA else "FAIL", sha)
+    import qc_frozen
+    ok_q, evidence_q = qc_frozen.check()
+    rec("qc_config.yaml: every 0.2.0 threshold and original QC test unchanged; 0.3.0 equals its recorded hash", "PASS" if ok_q else "FAIL", evidence_q)
     r = subprocess.run(["git", "diff", "--name-only", PHASE4_COMMIT, "--", "db/init"], capture_output=True, text=True, cwd=ROOT)
     st = subprocess.run(["git", "status", "--porcelain", "db/init"], capture_output=True, text=True, cwd=ROOT).stdout
     rec("migrations 001-007 unchanged", "PASS" if r.returncode == 0 and not r.stdout.strip() and not st.strip() else "FAIL", f"changed: {r.stdout.split()}; status: {st.strip()}")

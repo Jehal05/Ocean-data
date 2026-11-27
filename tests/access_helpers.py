@@ -112,9 +112,16 @@ def tiny_sst(lon=(65.0, 65.25), key="tiny_sst"):
     return ds
 
 
-def register(ds, key, *, status="published", store=True, review_version=7, qc_version="0.2.0"):
+def current_qc_version() -> str:
+    """The version of the deployed qc_config.yaml. A dataset registered with another version has no checksum in the API (qc_config_ref)."""
+    from scats_qc import load_config
+    return load_config()["version"]
+
+
+def register(ds, key, *, status="published", store=True, review_version=7, qc_version=None):
     """Insert a dataset (and, if wanted, its Zarr store, review row and dataset_store row) as the superuser, bypassing the review flow."""
     from scats_store import S3Store, for_zarr, publish_zarr
+    qc_version = qc_version or current_qc_version()
     a = ds.attrs
     did = sql("INSERT INTO dataset (dataset_key, title, dataset_type, source, is_synthetic, license, time_start, time_end, zone, storage_uri, original_format,"
               " checksum_sha256, conventions, attributes, status) VALUES (%s,%s,%s,%s,true,%s,%s,%s,'raw',%s,'nc','x',%s,%s::jsonb,%s) RETURNING dataset_id",

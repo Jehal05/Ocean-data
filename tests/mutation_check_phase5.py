@@ -28,6 +28,9 @@ G = "components/01_data_sources/realistic_data.py"
 R = "tests/unit/test_realistic_data.py"
 SC = "tests/unit/test_score_realistic.py"
 RQ = "tests/integration/test_realistic_qc.py"
+QN = "tests/unit/test_qc_new_tests.py"
+QT = "components/03_qc_framework/scats_qc/tests.py"
+QC = "components/03_qc_framework/scats_qc/qc_config.yaml"
 
 # (name, file, old text (must occur once), new text, guarding tests: pytest ids, or "node")
 MUTATIONS = [
@@ -184,6 +187,19 @@ MUTATIONS = [
     ("scoring: every flag next to a fault is not called collateral", "tests/score_realistic.py", "        if test == \"density_inversion\" and rec == frec", "        if test == \"density_inversion\"", [f"{SC}::test_a_density_flag_two_levels_away_or_in_another_profile_is_natural"]),
     ("scoring: a flag of any other test is never collateral", "tests/score_realistic.py", "    kinds = COLLATERAL.get(test)\n    if not kinds:\n        return False", "    kinds = COLLATERAL.get(test) or tuple(k for v in COLLATERAL.values() for k in v)", [f"{SC}::test_other_tests_are_never_collateral"]),
     ("realistic data: casts are in time order (no natural monotonic flags)", G, "            elapsed += step if s else 0.0", "            elapsed = step * s", [f"{RQ}::test_natural_false_positives_are_zero_and_the_collateral_is_named"]),
+    ("QC stuck_value: a run must reach min_run", QT, 'if b - a >= lim["min_run"]:\n                            for k in range(a + 1, b):\n                                res.findings.append(self.finding(cfg, name, (i, k)', 'if b - a >= 1:\n                            for k in range(a + 1, b):\n                                res.findings.append(self.finding(cfg, name, (i, k)', [f"{QN}::test_a_mixed_layer_of_identical_rounded_values_shorter_than_the_limit_is_not_stuck"]),
+    ("QC stuck_value: a gap in time ends a run", QT, "gap[1:] = np.diff(t[m]) > spec[\"timeseries\"][\"max_gap_hours\"]", "gap[1:] = False", [f"{QN}::test_identical_values_either_side_of_a_gap_in_time_are_not_one_run"]),
+    ("QC stuck_value: a run of fill values is not stuck", QT, "        if np.isfinite(values[i]):\n            while j < n and np.isfinite(values[j]) and values[j] == values[i] and not (breaks is not None and breaks[j]):",
+     "        if True:\n            while j < n and (values[j] == values[i] or (np.isnan(values[j]) and np.isnan(values[i]))) and not (breaks is not None and breaks[j]):", [f"{QN}::test_a_run_of_fill_values_is_missing_not_stuck"]),
+    ("QC stuck_value: directions are not tested", QC, "      wind_speed:              {min_run: 48,", "      wind_direction:          {min_run: 6, rationale: x, source: y}\n      wind_speed:              {min_run: 48,", [f"{QN}::test_a_constant_direction_is_not_tested"]),
+    ("QC stuck_value: the flag is on every value but the first", QT, "for k in range(a + 1, b):\n                                res.findings.append(self.finding(cfg, name, (i, k)", "for k in range(a, b):\n                                res.findings.append(self.finding(cfg, name, (i, k)", [f"{QN}::test_a_profile_run_of_exactly_min_run_temperatures_flags_every_value_but_the_first"]),
+    ("QC salinity_drift: the threshold", QC, "  threshold_psu: 0.05", "  threshold_psu: 0.001", [f"{QN}::test_a_drift_smaller_than_the_threshold_is_not_seen", f"{RQ}::test_the_four_families_that_were_not_covered_before_qc_0_3_0_are_found_and_the_key_has_no_uncovered_fault_left"]),
+    ("QC salinity_drift: persistence needed", QC, "  min_consecutive: 3\n  rationale: \"Residual", "  min_consecutive: 1\n  rationale: \"Residual", [f"{QN}::test_one_odd_profile_is_not_a_drift"]),
+    ("QC pressure_offset: the threshold", QC, "  threshold_dbar: 2.0", "  threshold_dbar: 20.0", [f"{QN}::test_a_float_whose_pressure_reads_high_is_flagged_on_temperature_and_salinity_of_those_profiles"]),
+    ("QC pressure_offset: shallow cycles are not full depth", QT, "full = np.isfinite(b) & (b >= np.nanmedian(b) - sp[\"full_depth_tolerance_dbar\"])", "full = np.isfinite(b)", [f"{RQ}::test_the_four_families_that_were_not_covered_before_qc_0_3_0_are_found_and_the_key_has_no_uncovered_fault_left"]),
+    ("QC sea_temperature_drift: a short record is not tested", QC, "  min_span_days: 400", "  min_span_days: 10", [f"{QN}::test_a_record_just_under_min_span_days_is_not_tested_even_with_a_huge_drift"]),
+    ("QC sea_temperature_drift: persistence needed", QC, "  min_consecutive_days: 7", "  min_consecutive_days: 1", [f"{RQ}::test_natural_false_positives_are_zero_and_the_collateral_is_named"]),
+    ("QC new tests are registered in the database (migration 008)", "db/init/008_qc_tests_stuck_drift_offset.sql", "  ('salinity_drift',        'instrument', 'soft',", "  ('salinity_drift_x',      'instrument', 'soft',", [f"{'tests/unit/test_qc.py'}::test_all_tests_match_the_database_registry"]),
     ("realistic data: bathymetry has ridges", G, "depth = depth - h * ridge", "depth = depth - 0.0 * h * ridge", [f"{R}::test_bathymetry_has_shelf_slope_and_ridges"]),
 ]
 

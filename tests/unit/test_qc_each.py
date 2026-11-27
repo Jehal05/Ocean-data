@@ -1,4 +1,4 @@
-"""One passing and one failing case for EACH of the ten QC tests. check_phase2.py runs these nodes by name
+"""One passing and one failing case for EACH of the QC tests (fourteen since qc_config 0.3.0). check_phase2.py runs these nodes by name
 (test_each[<test_id>_pass] and test_each[<test_id>_fail]); a test without both cases fails the acceptance check."""
 import numpy as np
 import pytest
@@ -25,9 +25,45 @@ def cases():
         "timestamp_valid": (lambda: series(times=[NS("2025-01-01", "ns")] * 2, wind_speed=[1.0, 1.0]),
                             lambda: series(times=[NS("2090-01-01", "ns")] * 2, wind_speed=[1.0, 1.0])),
         "timestamp_monotonic": (lambda: series(times=clean_t, wind_speed=[1.0] * 6), lambda: series(times=jump_t, wind_speed=[1.0] * 6)),
+        "stuck_value": (lambda: series(air_temperature=[25.0, 25.0, 25.0, 25.5, 26.0, 26.5, 27.0, 27.5, 28.0, 28.5, 29.0, 29.5, 30.0, 30.5]),
+                        lambda: series(air_temperature=[25.0] * 13 + [26.0])),
+        "salinity_drift": (lambda: drift_profiles(0.0), lambda: drift_profiles(0.2)),
+        "pressure_offset": (lambda: offset_profiles(0.0), lambda: offset_profiles(5.0)),
+        "sea_temperature_drift": (lambda: long_sst(0.0), lambda: long_sst(2.0)),
         "density_inversion": (lambda: profile(temp=[[29, 28, 27, 26]], pres=[[5, 10, 20, 50]]),
                               lambda: profile(temp=[[28.0, 28.0, 33.0, 28.0]], pres=[[5, 10, 20, 50]])),
     }
+
+
+def drift_profiles(drift):
+    """12 floats x 10 cycles, deep salinity 34.72 everywhere; float f0 drifts by `drift` psu from cycle 4 on."""
+    n_f, n_c = 12, 10
+    pres = np.tile(np.array([[5.0, 1000.0, 1200.0, 1500.0, 1800.0]]), (n_f * n_c, 1))
+    sal = np.full(pres.shape, 34.72)
+    sal[:, 0] = 36.0
+    for c in range(4, n_c):
+        sal[c, 1:] += drift                                                           # rows 0..9 are float f0
+    ds = profile(sal=sal, pres=pres, lat=(15.0,) * (n_f * n_c), lon=(65.0,) * (n_f * n_c), times=[T0 + np.timedelta64(c * 10 + 3 * f, "D") for f in range(n_f) for c in range(n_c)])
+    ds["platform_id"].values[:] = [f"f{f}" for f in range(n_f) for c in range(n_c)]
+    return ds
+
+
+def offset_profiles(offset):
+    """One float, 12 profiles reaching 1960 dbar; from the 7th on the sensor reads `offset` dbar high."""
+    pres = np.tile(np.array([[5.0, 500.0, 1000.0, 1960.0]]), (12, 1))
+    pres[6:, :] += offset
+    ds = profile(pres=pres, lat=(15.0,) * 12, lon=(65.0,) * 12, times=[T0 + np.timedelta64(c * 10, "D") for c in range(12)])
+    ds["platform_id"].values[:] = "f0"
+    return ds
+
+
+def long_sst(drift):
+    """900 days of daily sea temperature; from day 600 it warms by `drift` degC (a ramp reaching it by the end)."""
+    n = 900 * 24
+    t = [T0 + np.timedelta64(h, "h") for h in range(n)]
+    v = 28.0 + 1.0 * np.sin(2 * np.pi * np.arange(n) / (365.25 * 24))
+    v[600 * 24:] += np.linspace(0, drift, n - 600 * 24)
+    return series(times=t, sea_surface_temperature=v)
 
 
 CASES = cases()

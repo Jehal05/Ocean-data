@@ -3,7 +3,6 @@
 Exit 1 if anything FAILs, 2 if nothing failed but something was skipped, 0 if all passed."""
 from __future__ import annotations
 
-import hashlib
 import json
 import subprocess
 import sys
@@ -53,9 +52,11 @@ def main() -> int:
     lacking = [s for s in REVIEW_LIMITS if s[:40] not in docs] if all(isinstance(s, str) for s in REVIEW_LIMITS) else []
     rec("limits are in the API and the docs", "PASS" if REVIEW_LIMITS and not lacking else "FAIL", f"{len(REVIEW_LIMITS)} limits; not in docs: {len(lacking)}")
     # config unchanged
-    sha = hashlib.sha256((ROOT / "components/03_qc_framework/scats_qc/qc_config.yaml").read_bytes()).hexdigest()
-    ok = sha == "225bc3afe0a0ff0beddd693b22c7b23c2d4994c3bc1f3ebf2ba5268a1c9130f3"
-    rec("qc_config.yaml unchanged since Phase 2", "PASS" if ok else "FAIL", sha)
+    # (Phase 5 fixes: the file grew from 0.2.0 to 0.3.0 on purpose. The check is now stricter about what must not move: every 0.2.0 threshold
+    # section and every original test class, byte for byte, plus the recorded hash of 0.3.0. See tests/qc_frozen.py.)
+    import qc_frozen
+    ok, evidence = qc_frozen.check()
+    rec("qc_config.yaml: every 0.2.0 threshold and original QC test unchanged (0.3.0 only adds)", "PASS" if ok else "FAIL", evidence)
     pytest_check("store: Zarr round trip, lossless, safe write (unit)", "tests/unit/test_store.py")
     if have_db:
         pytest_check("database: least privilege, guards, auth, audit chain", "tests/integration/test_review_db.py")

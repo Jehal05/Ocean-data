@@ -44,13 +44,13 @@ def found(report, test_id, variable=None):
 
 
 # ---------------------------------------------------------------- framework
-def test_ten_tests_match_the_database_registry():
+def test_all_tests_match_the_database_registry():
     import re
-    sql = open("db/init/001_schema.sql").read()
+    sql = open("db/init/001_schema.sql").read() + open("db/init/008_qc_tests_stuck_drift_offset.sql").read()     # 008 registers the four tests added in qc_config 0.3.0
     rows = re.findall(r"\('(\w+)',\s*'(\w+)',\s*'(hard|soft)'", sql)
     db = {r[0]: (r[1], r[2]) for r in rows if r[0] != "expert_review"}
     code = {t.test_id: (t.category, t.severity) for t in ALL_TESTS}
-    assert len(ALL_TESTS) == 10 and code == db
+    assert len(ALL_TESTS) == 14 and code == db
     assert all(t.description for t in ALL_TESTS)
 
 
