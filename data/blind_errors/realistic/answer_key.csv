@@ -58,14 +58,14 @@ R056,argo_synthetic_equatorial_2024_2025.nc,profile_index,124,79,,,TEMP,stuck_va
 R057,ctd_casts_synthetic_cruise01_2024.csv,csv_data_row,4800,102,SYN-C119,360.0,temp_C,spike,10.6942,28.6942,spike,3.00 x the threshold,just_above,detect
 R058,ctd_casts_synthetic_cruise01_2024.csv,csv_data_row,6416,152,SYN-C125,720.0,temp_C,spike,6.079,2.079,spike,2.00 x the threshold,just_above,detect
 R059,ctd_casts_synthetic_cruise01_2024.csv,csv_data_row,3999,84,SYN-C116,270.0,sal_PSU,out_of_range,35.3526,52.0,global_range,salinity valid_max exceeded,just_above_global,detect
-R060,ctd_casts_synthetic_cruise01_2024.csv,csv_data_row,3431,38,SYN-C114,76.0,temp_C,missing,25.3502,(empty),missing_value,empty cell,n/a,detect
+R060,ctd_casts_synthetic_cruise01_2024.csv,csv_data_row,3431,38,SYN-C114,76.0,temp_C,missing,25.3491,(empty),missing_value,empty cell,n/a,detect
 R061,ctd_casts_synthetic_cruise01_2024.csv,csv_data_row,3005,134,SYN-C112,540.0,temp_C,density_inversion,7.9406,8.7406,density_inversion,deep +0.8 degC,just_above,detect
-R062,ctd_casts_synthetic_cruise02_2024.csv,csv_data_row,504,22,SYN-C203,44.0,temp_C,spike,25.7754,7.7754,spike,3.00 x the threshold,just_above,detect
+R062,ctd_casts_synthetic_cruise02_2024.csv,csv_data_row,504,22,SYN-C203,44.0,temp_C,spike,25.7741,7.7741,spike,3.00 x the threshold,just_above,detect
 R063,ctd_casts_synthetic_cruise02_2024.csv,csv_data_row,4444,106,SYN-C219,380.0,temp_C,missing,10.1523,(empty),missing_value,empty cell,n/a,detect
 R064,ctd_casts_synthetic_cruise03_2024.csv,csv_data_row,5524,106,SYN-C319,380.0,temp_C,spike,10.1025,17.9025,spike,1.30 x the threshold,just_above,detect
 R065,ctd_casts_synthetic_cruise03_2024.csv,csv_data_row,7274,50,SYN-C325,100.0,sal_PSU,out_of_range,35.5874,52.0,global_range,salinity valid_max exceeded,just_above_global,detect
 R066,ctd_casts_synthetic_cruise03_2024.csv,csv_data_row,2573,165,SYN-C309,850.0,temp_C,density_inversion,4.9437,5.7437,density_inversion,deep +0.8 degC,just_above,detect
-R067,ctd_casts_synthetic_cruise04_2025.csv,csv_data_row,7317,11,SYN-C427,22.0,temp_C,spike,24.9291,32.7291,spike,1.30 x the threshold,just_above,detect
+R067,ctd_casts_synthetic_cruise04_2025.csv,csv_data_row,7317,11,SYN-C427,22.0,temp_C,spike,24.9308,32.7308,spike,1.30 x the threshold,just_above,detect
 R068,ctd_casts_synthetic_cruise04_2025.csv,csv_data_row,4356,141,SYN-C416,610.0,temp_C,spike,7.2236,4.6236,spike,1.30 x the threshold,just_above,detect
 R069,ctd_casts_synthetic_cruise04_2025.csv,csv_data_row,913,70,SYN-C404,200.0,temp_C,missing,14.5157,(empty),missing_value,empty cell,n/a,detect
 R070,ctd_casts_synthetic_cruise04_2025.csv,csv_data_row,1543,138,SYN-C406,580.0,temp_C,density_inversion,7.4995,8.2995,density_inversion,deep +0.8 degC,just_above,detect

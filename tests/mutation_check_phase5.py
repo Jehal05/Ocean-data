@@ -26,6 +26,8 @@ ACC = "components/07_data_access_api/access_api"
 API = "tests/integration/test_access_api.py"
 G = "components/01_data_sources/realistic_data.py"
 R = "tests/unit/test_realistic_data.py"
+SC = "tests/unit/test_score_realistic.py"
+RQ = "tests/integration/test_realistic_qc.py"
 
 # (name, file, old text (must occur once), new text, guarding tests: pytest ids, or "node")
 MUTATIONS = [
@@ -179,6 +181,9 @@ MUTATIONS = [
     ("realistic data: summer upwelling off Somalia", G, "up = (4.0 * sw", "up = (0.0 * sw", [f"{R}::test_sst_monsoon_cycle_warm_pool_upwelling_and_cloud_gaps"]),
     ("realistic data: spring warm pool above 30 degC", G, "warm_pool = 1.0 * gauss", "warm_pool = 0.0 * gauss", [f"{R}::test_sst_monsoon_cycle_warm_pool_upwelling_and_cloud_gaps"]),
     ("realistic data: Gulf outflow tongue near 250 m", G, "sal = sal + 0.55 * np.exp(-d_gulf / 10.0) * pg", "sal = sal + 0.0 * np.exp(-d_gulf / 10.0) * pg", [f"{R}::test_water_masses_and_the_deep_ocean"]),
+    ("scoring: every flag next to a fault is not called collateral", "tests/score_realistic.py", "        if test == \"density_inversion\" and rec == frec", "        if test == \"density_inversion\"", [f"{SC}::test_a_density_flag_two_levels_away_or_in_another_profile_is_natural"]),
+    ("scoring: a flag of any other test is never collateral", "tests/score_realistic.py", "    kinds = COLLATERAL.get(test)\n    if not kinds:\n        return False", "    kinds = COLLATERAL.get(test) or tuple(k for v in COLLATERAL.values() for k in v)", [f"{SC}::test_other_tests_are_never_collateral"]),
+    ("realistic data: casts are in time order (no natural monotonic flags)", G, "            elapsed += step if s else 0.0", "            elapsed = step * s", [f"{RQ}::test_natural_false_positives_are_zero_and_the_collateral_is_named"]),
     ("realistic data: bathymetry has ridges", G, "depth = depth - h * ridge", "depth = depth - 0.0 * h * ridge", [f"{R}::test_bathymetry_has_shelf_slope_and_ridges"]),
 ]
 

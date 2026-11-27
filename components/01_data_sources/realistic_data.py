@@ -412,6 +412,7 @@ def make_ship_ctd(out: Path, rng):
         depth = ctd_depths(maxd)
         t0 = pd.Timestamp(start) + pd.Timedelta(hours=3)
         frames = []
+        elapsed = 0.0                                                    # hours since the first station: cumulative, so casts are in time order
         for s in range(n_st):
             f = s / (n_st - 1)
             lat, lon = la0 + (la1 - la0) * f, lo0 + (lo1 - lo0) * f
@@ -420,7 +421,9 @@ def make_ship_ctd(out: Path, rng):
                     if is_ocean(lat + (dl if la0 != la1 else 0), lon + (dl if la0 == la1 else 0), margin=0.25):
                         lat, lon = lat + (dl if la0 != la1 else 0), lon + (dl if la0 == la1 else 0)
                         break
-            when = t0 + pd.Timedelta(hours=float(s * rng.uniform(5.5, 8.5)))
+            step = float(rng.uniform(5.5, 8.5))                          # one draw per station, as before, so the other files do not change
+            elapsed += step if s else 0.0
+            when = t0 + pd.Timedelta(hours=elapsed)
             day = (when - START) / pd.Timedelta(days=1)
             t, sal = make_ts_profile(lat, lon, day, depth, rng)
             t = t + rng.normal(0, 0.002, depth.size)                     # shipboard CTDs are quieter than floats

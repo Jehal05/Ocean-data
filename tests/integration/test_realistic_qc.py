@@ -36,10 +36,14 @@ def test_flags_by_value_include_the_provider_codes_and_every_dataset_loaded(resu
     assert all({2, 3, 4, 9} <= set(v) for v in argo)
 
 
-def test_natural_false_positives_stay_small(result):
-    fp = result["unexpected_flag_3_4_by_test"]
-    assert fp.get("spike", 0) + fp.get("global_range", 0) + fp.get("regional_range", 0) <= 30, fp   # clean physics must not trip the value tests
-    assert fp.get("density_inversion", 0) < 400 and fp.get("timestamp_monotonic", 0) < 200, fp
+def test_natural_false_positives_are_zero_and_the_collateral_is_named(result):
+    u = result["unexpected_flag_3_4"]
+    # Measured: 0 natural flags 3/4 of about 1.3 million Argo, CTD and buoy values. The clean physics must not trip any test, so the bound is 0.
+    assert u["natural_total_by_test"] == {}, u["natural_by_test_and_dataset"]
+    # Collateral: the inversion test also flags the levels next to an injected spike or inversion, never anything else.
+    assert set(u["collateral_by_test"]) <= {"density_inversion", "timestamp_monotonic"}, u["collateral_by_test"]
+    assert 0 < u["collateral_by_test"].get("density_inversion", 0) < 400
+    assert result["data_cells"] and all(v > 0 for v in result["data_cells"].values())
 
 
 def test_ingest_is_fast_enough(result):
