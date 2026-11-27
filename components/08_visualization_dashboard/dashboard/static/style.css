@@ -204,3 +204,5 @@ table.list td a { display: inline-block; min-width: 24px; min-height: 24px; padd
 .stephead + .dlcards { margin-top: 6px; }
 @media (max-width: 700px) { .panels { grid-template-columns: minmax(0, 1fr); } }
 .card.left { right: auto; left: 10px; } .card:not(.pinned) { pointer-events: none; }
+
+.fpnote { margin: .4rem 0 0; font-size: .85rem; color: var(--muted, #444); }

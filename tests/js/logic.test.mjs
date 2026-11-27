@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  bandRuns, baseVariables, boxParam, brushRange, captionLine, cellReadout, columnsOf, citation, gapSpans, isoDay, nearestIndex, nextIndex, openLinks, pointReadout, shortSha, themeIsDark, themeNext, colour, dispositionName, errorText, extent, flagInfo, fmt, lonSpans, monthRange, months, niceAxis,
+  bandRuns, baseVariables, boxParam, brushRange, captionLine, cellReadout, columnsOf, citation, gapSpans, isoDay, nearestIndex, nextIndex, openLinks, pointReadout, shortSha, themeIsDark, themeNext, colour, dispositionName, errorText, extent, flagInfo, footprintNote, fmt, lonSpans, monthRange, months, niceAxis,
   notices, oneProfile, parseBox, plusSeconds, profileList, query, runs, timeAxis, utc,
 } from "../../components/08_visualization_dashboard/dashboard/static/logic.js";
 
@@ -268,4 +268,12 @@ test("a dataset opens in the view that fits it, then in Explore", () => {
   assert.deepEqual(openLinks({ dataset_key: "b", dataset_type: "timeseries" }).map((l) => l.href), ["#/series?key=series_hourly__b", "#/explore?type=dataset&key=b"]);
   assert.deepEqual(openLinks({ dataset_key: "s", dataset_type: "grid", variables: ["sea_surface_temperature"] }).map((l) => l.label), ["Open SST", "Explore"]);
   assert.deepEqual(openLinks({ dataset_key: "g", dataset_type: "grid", variables: ["elevation"] }).map((l) => l.label), ["Explore"]);
+});
+
+test("footprint note: says how many flagged positions the footprint leaves out, nothing when none", () => {
+  assert.equal(footprintNote({ excluded_positions: 3 }), "Footprint excludes 3 flagged positions.");
+  assert.equal(footprintNote({ excluded_positions: 1 }), "Footprint excludes 1 flagged position.");
+  assert.equal(footprintNote({ excluded_positions: 0 }), "");
+  assert.equal(footprintNote({}), "");
+  assert.equal(footprintNote({ excluded_positions: null }), "");
 });

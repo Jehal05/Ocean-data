@@ -52,3 +52,24 @@ def test_natural_false_positives_are_zero_and_the_collateral_is_named(result):
 
 def test_ingest_is_fast_enough(result):
     assert max(result["ingest_seconds"].values()) < 120 and sum(result["ingest_seconds"].values()) < 300
+
+
+def test_argo_footprints_stay_inside_the_ocean_the_floats_were_in():
+    """Before: the Arabian Sea footprint reached 57.36 N and 15.02 E (injected land positions); the QC-flagged positions are now left out.
+    Expected, from the generator's regions: Arabian Sea 4-24 N, 51-77 E; Bay of Bengal 4-20 N, 81-95 E; equatorial unchanged."""
+    from pathlib import Path
+
+    from scats_parsers import parse_file
+    from scats_qc import run_qc
+
+    root = Path(__file__).resolve().parents[2] / "data" / "realistic" / "argo_profiles"
+    want = {"argo_synthetic_arabian_sea_2024_2025.nc": ((4.09, 23.96, 51.58, 76.94), 3),
+            "argo_synthetic_bay_of_bengal_2024_2025.nc": ((4.0, 19.98, 81.08, 94.95), 1),
+            "argo_synthetic_equatorial_2024_2025.nc": ((-4.96, 3.93, 55.47, 94.64), 0)}
+    for name, (box, excluded) in want.items():
+        ds = parse_file(root / name)
+        run_qc(ds, reference_time="2026-11-24T00:00:00Z")
+        a = ds.attrs
+        got = tuple(round(a[k], 2) for k in ("geospatial_lat_min", "geospatial_lat_max", "geospatial_lon_min", "geospatial_lon_max"))
+        assert got == box and a["geospatial_excluded_positions"] == excluded, (name, got)
+        assert a["geospatial_lat_max"] < 30 and a["geospatial_lon_min"] > 45

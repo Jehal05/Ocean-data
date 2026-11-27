@@ -1,7 +1,7 @@
 // The five views. They show what the API returns: no smoothing, no filling. A missing value is a gap, never a zero.
 import { download, get } from "./api.js";
 import {
-  bandRuns, baseVariables, boxParam, brushRange, captionLine, cellReadout, citation, colour, columnsOf, extent, flagInfo, fmt, gapSpans, isNum, isoDay, linear, lonSpans,
+  bandRuns, baseVariables, boxParam, brushRange, captionLine, cellReadout, citation, colour, columnsOf, extent, flagInfo, footprintNote, fmt, gapSpans, isNum, isoDay, linear, lonSpans,
   monthRange, months, nearestIndex, nextIndex, niceAxis, notices, oneProfile, openLinks, parseBox, plusSeconds, pointReadout, profileList, runs, shortSha, timeAxis, utc,
 } from "./logic.js";
 import { clear, h, marker, path, s } from "./svg.js";
@@ -183,6 +183,7 @@ function mapCard(wrap) {
     card.append(h("h3", {}, d.title || d.dataset_key),
       h("dl", {}, row("Dataset", d.dataset_key), row("Platform", `${d.platform_type} ${d.platform_id ?? ""}`.trim()), row("Time", `${utc(d.time_start)} to ${utc(d.time_end)}`),
         row("Variables", (d.variables || []).map((v) => v.name || v).join(", ") || "none listed")),
+      footprintNote(d) ? h("p", { class: "fpnote" }, footprintNote(d)) : null,
       h("p", { class: "buttons" }, openLinks(d).map((l) => h("a", { href: l.href }, l.label))));
   };
   wrap.addEventListener("keydown", (e) => { if (e.key === "Escape" && !card.hidden) { e.preventDefault(); close(); } });
@@ -255,7 +256,8 @@ function drawMap(out, items, box, ctx, clearFilters) {
   }
   wrap.prepend(svg);
   out.append(mapLegend(), wrap);
-  const cols = ["dataset_key", "title", "dataset_type", "platform_type", "platform_id", "time_start", "time_end", "lat_min", "lat_max", "lon_min", "lon_max"];
+  const cols = ["dataset_key", "title", "dataset_type", "platform_type", "platform_id", "time_start", "time_end", "lat_min", "lat_max", "lon_min", "lon_max", "excluded_positions"];
+  out.append(h("p", { class: "hint", id: "fp-table-note" }, "excluded_positions: positions with QC flag 3 or 4 that are left out of the footprint (lat_min to lon_max)."));
   out.append(h("table", { class: "list" }, h("caption", {}, "Datasets"), h("thead", {}, h("tr", {}, cols.map((c) => h("th", { scope: "col" }, c)), h("th", { scope: "col" }, "open in"))),
     h("tbody", {}, items.map((d) => h("tr", {}, cols.map((c) => h("td", {}, isNum(d[c]) ? fmt(d[c], 4) : c.startsWith("time_") ? utc(d[c]) : d[c] === null ? "no value" : String(d[c]))),
       h("td", {}, openLinks(d).flatMap((l) => [h("a", { href: l.href }, l.label), " "])))))));

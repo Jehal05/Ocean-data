@@ -303,3 +303,9 @@ export function openLinks(d) {
   links.push({ label: "Explore", href: `#/explore?type=dataset&key=${key}` });
   return links;
 }
+
+// The footprint leaves out positions that carry QC flag 3 or 4; say so, with the count, whenever any were left out.
+export function footprintNote(d) {
+  const n = Number(d.excluded_positions);
+  return Number.isFinite(n) && n > 0 ? `Footprint excludes ${n} flagged position${n === 1 ? "" : "s"}.` : "";
+}

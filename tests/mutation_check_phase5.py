@@ -31,6 +31,8 @@ RQ = "tests/integration/test_realistic_qc.py"
 QN = "tests/unit/test_qc_new_tests.py"
 QT = "components/03_qc_framework/scats_qc/tests.py"
 QC = "components/03_qc_framework/scats_qc/qc_config.yaml"
+ENG = "components/03_qc_framework/scats_qc/engine.py"
+FP = "tests/unit/test_footprint.py"
 
 # (name, file, old text (must occur once), new text, guarding tests: pytest ids, or "node")
 MUTATIONS = [
@@ -187,6 +189,14 @@ MUTATIONS = [
     ("scoring: every flag next to a fault is not called collateral", "tests/score_realistic.py", "        if test == \"density_inversion\" and rec == frec", "        if test == \"density_inversion\"", [f"{SC}::test_a_density_flag_two_levels_away_or_in_another_profile_is_natural"]),
     ("scoring: a flag of any other test is never collateral", "tests/score_realistic.py", "    kinds = COLLATERAL.get(test)\n    if not kinds:\n        return False", "    kinds = COLLATERAL.get(test) or tuple(k for v in COLLATERAL.values() for k in v)", [f"{SC}::test_other_tests_are_never_collateral"]),
     ("realistic data: casts are in time order (no natural monotonic flags)", G, "            elapsed += step if s else 0.0", "            elapsed = step * s", [f"{RQ}::test_natural_false_positives_are_zero_and_the_collateral_is_named"]),
+    ("footprint: flagged positions are left out", ENG, "keep = valid & ~np.isin(flag, (3, 4))", "keep = valid",
+     [f"{FP}::test_flagged_positions_do_not_stretch_the_footprint", f"{RQ}::test_argo_footprints_stay_inside_the_ocean_the_floats_were_in"]),
+    ("footprint: flag 3 is left out as well as flag 4", ENG, "np.isin(flag, (3, 4))", "np.isin(flag, (4,))", [f"{FP}::test_flag_3_is_excluded_too_and_flag_0_2_are_kept"]),
+    ("footprint: no good position gives no footprint, not a box", ENG, "float(lat[keep].min()) if keep.any() else nan", "float(lat[keep].min()) if keep.any() else 0.0",
+     [f"{FP}::test_every_position_flagged_gives_no_footprint_not_a_zero_box"]),
+    ("footprint: the number left out is recorded", ENG, 'ds.attrs["geospatial_excluded_positions"] = excluded', 'ds.attrs["geospatial_excluded_positions"] = 0',
+     [f"{FP}::test_flagged_positions_do_not_stretch_the_footprint"]),
+    ("footprint note on the map card says how many", f"{S}/logic.js", "`Footprint excludes ${n} flagged position${n === 1 ? \"\" : \"s\"}.`", "\"\"", [NODE]),
     ("QC stuck_value: a run must reach min_run", QT, 'if b - a >= lim["min_run"]:\n                            for k in range(a + 1, b):\n                                res.findings.append(self.finding(cfg, name, (i, k)', 'if b - a >= 1:\n                            for k in range(a + 1, b):\n                                res.findings.append(self.finding(cfg, name, (i, k)', [f"{QN}::test_a_mixed_layer_of_identical_rounded_values_shorter_than_the_limit_is_not_stuck"]),
     ("QC stuck_value: a gap in time ends a run", QT, "gap[1:] = np.diff(t[m]) > spec[\"timeseries\"][\"max_gap_hours\"]", "gap[1:] = False", [f"{QN}::test_identical_values_either_side_of_a_gap_in_time_are_not_one_run"]),
     ("QC stuck_value: a run of fill values is not stuck", QT, "        if np.isfinite(values[i]):\n            while j < n and np.isfinite(values[j]) and values[j] == values[i] and not (breaks is not None and breaks[j]):",

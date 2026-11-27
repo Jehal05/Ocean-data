@@ -64,8 +64,36 @@ def run_qc(ds: xr.Dataset, cfg: dict | None = None, tests: list[QCTest] | None =
         if name in ds:
             arr = ds[name].values
             arr[mask & (arr == F.NO_QC)] = F.GOOD
+    set_footprint(ds)
     ds.attrs["qc_config_version"] = cfg["version"]
     ds.attrs["qc_tests_applied"] = ",".join(report.tests_run)
     if reference_time:
         ds.attrs["qc_reference_time"] = reference_time
     return report
+
+
+def set_footprint(ds: xr.Dataset) -> int:
+    """Recompute geospatial_lat/lon_min/max from the positions that carry no flag 3 or 4.
+
+    The parser takes the extent of every position in the file; one bad position then stretches the map footprint
+    to somewhere the platform never was. Only observation sets with a position_qc array are changed (grids and
+    bathymetry have no per-observation position). Returns the number of positions left out and records it in
+    `geospatial_excluded_positions`. Recomputed from latitude/longitude every time, so running it twice is safe.
+    """
+    if "position_qc" not in ds or "latitude" not in ds or ds["latitude"].shape != ds["position_qc"].shape:
+        return 0
+    lat, lon = ds["latitude"].values.astype("float64"), ds["longitude"].values.astype("float64")
+    flag = ds["position_qc"].values
+    valid = np.isfinite(lat) & np.isfinite(lon) & (np.abs(lat) <= 90) & (np.abs(lon) <= 180)
+    keep = valid & ~np.isin(flag, (3, 4))
+    excluded = int((valid & ~keep).sum())
+    if excluded == 0:
+        ds.attrs["geospatial_excluded_positions"] = 0
+        return 0
+    nan = float("nan")
+    ds.attrs["geospatial_lat_min"] = float(lat[keep].min()) if keep.any() else nan
+    ds.attrs["geospatial_lat_max"] = float(lat[keep].max()) if keep.any() else nan
+    ds.attrs["geospatial_lon_min"] = float(lon[keep].min()) if keep.any() else nan
+    ds.attrs["geospatial_lon_max"] = float(lon[keep].max()) if keep.any() else nan
+    ds.attrs["geospatial_excluded_positions"] = excluded
+    return excluded

@@ -27,7 +27,8 @@ URI_RE = re.compile(r"^s3://([^/]+)/(.+)$")
 
 DATASET_COLS = ("dataset_key", "title", "dataset_type", "source", "instrument", "is_synthetic", "license", "platform_type", "platform_id",
                 "time_start", "time_end", "lat_min", "lat_max", "lon_min", "lon_max", "variables", "store_uri", "zarr_format",
-                "content_sha256", "manifest_sha256", "n_objects", "total_bytes", "review_id", "review_version", "qc_config_version", "published_at")
+                "content_sha256", "manifest_sha256", "n_objects", "total_bytes", "review_id", "review_version", "qc_config_version", "published_at",
+                "excluded_positions")
 PRODUCT_COLS = ("product_key", "kind", "version", "dataset_key", "dataset_type", "platform_type", "title", "description", "source_store_uri",
                 "source_manifest_sha256", "source_content_sha256", "source_review_id", "source_review_version", "qc_config_version", "uri",
                 "zarr_format", "content_sha256", "manifest_sha256", "n_objects", "total_bytes", "code_version", "code_sha256", "config_sha256",
