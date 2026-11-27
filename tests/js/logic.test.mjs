@@ -311,8 +311,8 @@ test("picker: flagged values counted per profile, type-ahead, grouped by platfor
   ];
   const e = pickerEntries(rows);
   assert.deepEqual(e.map((p) => [p.platform_id, p.flagged]), [["B2", 2], ["A1", 0]]);                 // flags 3 and 4 in value columns only: 4 + 3 = 2 values; position_qc is not a value
-  assert.equal(entryLabel(e[0]), "B2 #0  2025-01-02T00:00:00Z  (1, 2)  2 flagged values");
-  assert.equal(entryLabel(e[1]).endsWith("0 flagged values"), true);
+  assert.equal(entryLabel(e[0]), "#0  2025-01-02 00:00Z  (1.00, 2.00)  2 flagged");
+  assert.equal(entryLabel(e[1]), "#5  2025-01-03 00:00Z  (3.00, 4.00)  0 flagged");
   assert.deepEqual(filterPlatform(e, "b").map((p) => p.platform_id), ["B2"]);
   assert.equal(filterPlatform(e, "  ").length, 2);
   assert.equal(filterPlatform(e, "zz").length, 0);

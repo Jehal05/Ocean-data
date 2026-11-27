@@ -280,7 +280,7 @@ export async function profileView(root, ctx, params) {
     field("Platform", input("platform")), h("button", { type: "submit" }, "Find profiles"));
   const pick = h("div", { class: "filters pick" });
   const out = h("div", { class: "result" });
-  layout(root, "Filters", h("div", {}, form, pick), out);
+  layout(root, "Filters", form, h("div", {}, pick, out));
   const PAGE = 50, API_PAGES = 5;                       // profiles per picker page; API pages fetched before "Load more"
   let rows = [], entries = [], current = null, nextApi = null, pickPage = 1;
   let findSeq = 0, showSeq = 0;
@@ -642,13 +642,13 @@ export async function sstView(root, ctx, params) {
         if (mine + 1 === seq) msg.notes([sayCorner]);
         return;
       }
-      msg.notes(notices(r));
       let rows = r.rows, resp = r;
       while (resp.truncated && rows.length < ctx.maxSeriesRows) {
         resp = await page(resp.next_page);
         if (mine !== seq) return;
         rows = rows.concat(resp.rows);
       }
+      msg.notes(notices({ ...r, truncated: resp.truncated, next_page: resp.next_page }));        // say "part of the selection" only if part is left out after the pages were read
       clear(out);
       if (resp.truncated) out.append(h("p", { class: "notice", role: "status" }, `Only the first ${rows.length} of ${r.n_rows_selected} cells are drawn. Use a smaller box.`));
       step = drawGrid(out, rows, r, p.variables[0], prov(r, p, val("month"))) || step;

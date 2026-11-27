@@ -134,3 +134,12 @@ Look and interaction only. The API, QC thresholds, migrations, the calls each vi
 **Deliberate changes to existing tests.** The legend assertion (`svg.legend text` = 5 became `.legend .chip` = 6: the legend is now six chips, including "not checked"); the tab-order assertion (after the skip link come the top-bar buttons, then the sidebar); the series hint assertion (there is now a second hint, so it looks for the band hint by its text); the chart-role assertion (an arrow-key chart is a focusable group with a name, other charts stay images); the nav label (Explore). No assertion was weakened.
 
 **Not done.** No coastline or tiles; no zoom or pan on the map; the series brush works by drag and the range sliders, not by touch gestures; no screen reader was run (axe and keyboard tests only); the checks ran in headless Chrome for Testing 153 only (no Firefox or Safari); the sticky bottom bar shows in the middle of the full-page 360 px screenshots because they are full-page captures; on a 360 px screen the series count bars merge into a block when every bin holds one value (the data, not a fault).
+
+
+## Phase 5 fixes (after the realistic-data run)
+
+* **QC 0.3.0** adds `stuck_value`, `salinity_drift`, `pressure_offset` and `sea_temperature_drift` (migration 008 registers them). Existing thresholds are unchanged; the new ones were chosen on a second synthetic seed (777) and only scored on the published one. Scoring splits natural flags from collateral flags next to an injected fault.
+* **Footprints** (migration 009, `excluded_positions` in the catalogue): the extent is recomputed from positions without flag 3 or 4 in `run_qc`; the map card and the dataset table say how many were left out. Grids and bathymetry are unchanged.
+* **Profile view:** default range = the latest 90 days of the dataset's own extent; the 366-day limit is checked in the page before a request; the picker is type-ahead, grouped by platform, 50 per page, built on the API's pages.
+* **SST view:** cells x 1 month is compared with the 2000 cells the view draws and with `max_rows_subset` before the request; nothing is drawn partly. The grid step is 0.25 degrees until the first map is drawn, then read from the data; the server remains the final judge.
+* No API limit was raised and no library was added.

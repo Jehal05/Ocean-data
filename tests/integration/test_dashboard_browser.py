@@ -304,7 +304,8 @@ def test_profile_shows_the_hand_computed_points_and_hides_flagged_values(pg):
     # profiles A and B pass the position check; C has position flag 4 and is not listed under good quality
     until(p, "document.querySelector('.pick .count')?.textContent === '2 profiles listed'")
     labels = p.eval_on_selector_all("#profile option", "o => o.map(x => x.textContent)")
-    assert labels[0].startswith("A #0") and labels[1].startswith("B #1") and len(labels) == 2
+    assert labels[0].startswith("#0") and labels[1].startswith("#1") and len(labels) == 2          # the platform is the group heading (A, B), not part of each line
+    assert p.eval_on_selector_all("#profile optgroup", "g => g.map(x => x.label.split(' ')[0])") == ["A", "B"]
     assert "A #0" in p.inner_text("h3")
     p.click("main .tableblock button")
     rows = table_rows(p, ".tableblock table")

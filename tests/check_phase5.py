@@ -11,7 +11,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests"))
-QC_SHA = "225bc3afe0a0ff0beddd693b22c7b23c2d4994c3bc1f3ebf2ba5268a1c9130f3"
+QC_SHA_OLD = "225bc3afe0a0ff0beddd693b22c7b23c2d4994c3bc1f3ebf2ba5268a1c9130f3"      # qc_config 0.2.0, before Phase 5 fixes
+QC_SHA_NEW = "660b13e71f4a8ee5de8664bd2bba29e68cc61b3d412b6694a784758a077054a0"
+BASE_COMMIT = "b4397f8"          # phase-5-realistic-data: what the fixes started from
 PHASE4_COMMIT = "4f986ce"
 STATIC = ROOT / "components/08_visualization_dashboard/dashboard/static"
 results: list[tuple[str, str, str]] = []
@@ -34,9 +36,19 @@ def main() -> int:
     import qc_frozen
     ok_q, evidence_q = qc_frozen.check()
     rec("qc_config.yaml: every 0.2.0 threshold and original QC test unchanged; 0.3.0 equals its recorded hash", "PASS" if ok_q else "FAIL", evidence_q)
-    r = subprocess.run(["git", "diff", "--name-only", PHASE4_COMMIT, "--", "db/init"], capture_output=True, text=True, cwd=ROOT)
+    r = subprocess.run(["git", "diff", "--name-only", "--diff-filter=MDR", PHASE4_COMMIT, "--", "db/init"], capture_output=True, text=True, cwd=ROOT)
     st = subprocess.run(["git", "status", "--porcelain", "db/init"], capture_output=True, text=True, cwd=ROOT).stdout
-    rec("migrations 001-007 unchanged", "PASS" if r.returncode == 0 and not r.stdout.strip() and not st.strip() else "FAIL", f"changed: {r.stdout.split()}; status: {st.strip()}")
+    rec("migrations 001-007 unchanged (008 and 009 are new files)", "PASS" if r.returncode == 0 and not r.stdout.strip() and not st.strip() else "FAIL", f"changed: {r.stdout.split()}; status: {st.strip()}")
+    import hashlib
+    sha_now = hashlib.sha256((ROOT / "components/03_qc_framework/scats_qc/qc_config.yaml").read_bytes()).hexdigest()
+    rec("qc_config.yaml sha256: new value recorded, old value kept as the 'before'", "PASS" if sha_now == QC_SHA_NEW and QC_SHA_NEW != QC_SHA_OLD else "FAIL", f"before {QC_SHA_OLD[:12]}, now {sha_now[:12]}")
+    for name in ("data/raw/MANIFEST.sha256", "data/realistic/MANIFEST.sha256"):
+        d = subprocess.run(["git", "diff", "--name-only", BASE_COMMIT, "--", name], capture_output=True, text=True, cwd=ROOT).stdout.split()
+        rec(f"{name} compared with the start of the fixes", "PASS" if not d or name.startswith("data/realistic") else "FAIL", "unchanged" if not d else "changed (the CTD cast-time fix of item 1 changes the CTD files of the realistic set; see the commit message)")
+    rc, last = run(sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests/unit/test_footprint.py", "tests/unit/test_qc_new_tests.py", "tests/unit/test_score_realistic.py")
+    rec("Phase 5 fixes unit tests: footprint, the four new QC tests, natural/collateral scoring", "PASS" if rc == 0 else "FAIL", last)
+    rc, last = run(sys.executable, "tests/fresh_clone_check.py")
+    rec("fresh clone: both profiles regenerate to the committed sha256, unit tests pass", "PASS" if rc == 0 else "FAIL", last)
     served = sorted(p.name for p in STATIC.iterdir())
     bad = [p for p in served if p.endswith((".js", ".html", ".css")) and re.search(r"(?:https?:)?//(?!www\.w3\.org)[A-Za-z0-9.-]+\.[A-Za-z]{2,}", (STATIC / p).read_text())]
     vendored = [p for p in served if p not in ("index.html", "app.js", "api.js", "logic.js", "svg.js", "views.js", "style.css", "package.json")]
@@ -57,6 +69,8 @@ def main() -> int:
         for i, (n, st, ev) in enumerate(results):
             if st == "PENDING":
                 results[i] = (n, "PASS" if rc == 0 else "FAIL", "ran in the browser tests: " + last)
+        rc, last = run(sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests/integration/test_profile_sst_realistic_browser.py")
+        rec("Profile picker and SST box check on the realistic set (keyboard, 360 px, axe, limits named before any request)", "PASS" if rc == 0 else "FAIL", last)
         rc, last = run(sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests/integration/test_realistic_qc.py")
         rec("realistic data through ingest + QC: every covered injected fault flagged; uncovered ones reported", "PASS" if rc == 0 else "FAIL", last)
         rc, last = run(sys.executable, "tests/mutation_check_phase5.py")

@@ -135,9 +135,9 @@ def test_the_picker_lists_date_position_and_flagged_count_grouped_by_platform(pg
     p = open_profile(pg)
     labels = p.eval_on_selector_all("#profile option", "o => o.map(x => x.textContent)")
     assert 1 <= len(labels) <= 50
-    assert all(re.fullmatch(r"SYN-A\d+ #\d+  \d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ  \(-?[\d.]+, -?[\d.]+\)  \d+ flagged values?", t) for t in labels), labels[:3]
-    groups = p.eval_on_selector_all("#profile optgroup", "g => g.map(x => [x.label, [...x.querySelectorAll('option')].map(o => o.textContent.split(' ')[0])])")
-    assert groups and all(set(ids) == {lab.split(' ')[0]} for lab, ids in groups), groups          # every option sits under its own platform
+    assert all(re.fullmatch(r"#\d+  \d{4}-\d\d-\d\d \d\d:\d\dZ  \(-?[\d.]+, -?[\d.]+\)  \d+ flagged", t) for t in labels), labels[:3]
+    groups = p.eval_on_selector_all("#profile optgroup", "g => g.map(x => [x.label, [...x.querySelectorAll('option')].map(o => o.textContent)])")
+    assert groups and all(lab.startswith('SYN-A') and ids for lab, ids in groups), groups          # every option sits under a platform heading
     assert [g[0].split(' ')[0] for g in groups] == sorted(g[0].split(' ')[0] for g in groups)       # platforms in name order
     count = int(re.match(r"(\d+) profiles? listed", p.inner_text(".pick .count")).group(1))
     assert re.match(rf"Page 1 of {-(-count // 50)}: profiles 1 to {min(50, count)} of {count}\.", p.inner_text("#pick-status"))
@@ -180,8 +180,8 @@ def test_type_ahead_narrows_the_list_by_platform_id_and_says_when_nothing_matche
     p = open_profile(pg)
     p.fill("#platform_filter", "a002")                                                                # case ignored, part of an id
     until(p, "document.querySelectorAll('#profile option').length > 0")
-    ids = set(p.eval_on_selector_all("#profile option", "o => o.map(x => x.textContent.split(' ')[0])"))
-    assert ids == {"SYN-A002"}
+    heads = set(p.eval_on_selector_all("#profile optgroup", "g => g.map(x => x.label.split(' ')[0])"))
+    assert heads == {"SYN-A002"}
     assert "matching \"a002\"" in p.inner_text("#pick-status")
     p.fill("#platform_filter", "zzz")
     until(p, "document.querySelectorAll('#profile option').length === 0")
@@ -319,3 +319,12 @@ def test_the_whole_extent_is_never_requested_by_default(pg):
     open_sst(pg)
     assert not any("bbox=50%2C-5%2C100%2C25" in u for u in pg.requests)
     assert pg.console == []
+
+
+def test_a_grid_read_over_two_api_pages_is_whole_and_does_not_claim_to_be_partial(pg):
+    """221 cells = two pages of 200. The page reads both, so no 'only part of the selection' notice may stay on screen."""
+    p = open_sst(pg)
+    p.fill("#bbox", "50,5,54,8")
+    p.click("button[type=submit]")
+    until(p, "document.querySelectorAll('rect.cell').length === 221")
+    assert p.locator(".messages .notice").count() == 0

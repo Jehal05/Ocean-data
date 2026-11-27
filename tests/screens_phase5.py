@@ -23,14 +23,20 @@ ARGO = "argo_synthetic_arabian_sea_2024_2025"
 BUOY = "series_daily__buoy_met_wave_synthetic_as02_2024_2025"     # the access API refuses a request longer than 366 days, so every view is given a date range
 
 
+TIMINGS: list[dict] = []      # seconds a person waits: the view opening, and the first answer to its main action (fixed pauses are not counted)
+
+
 def prepare(p, view):
     """Put each view in a state that shows what it is for."""
+    t0 = time.monotonic()
     p.goto(f"{BASE}/app#/{view}" + (f"?key={SST}" if view == "sst" else ""))
     if view in ("profile", "explore"):
         p.wait_for_selector("#time_from" if view == "profile" else "#key", state="attached")
     wait = {"map": "#map-count", "profile": "#time_from", "series": "#product", "sst": "svg.chart rect.cell", "explore": "#key"}[view]
     p.wait_for_selector(wait, state="attached")
+    opened = time.monotonic() - t0
     p.evaluate("document.querySelector('details.panel-filters')?.setAttribute('open', '')")       # a phone starts with it closed; the script needs the fields
+    t1 = time.monotonic()
     if view == "map":
         p.locator("g.fp[aria-label^='argo_synthetic']").first.focus()
         p.wait_for_selector(".mapwrap .card:not([hidden])")
@@ -40,7 +46,7 @@ def prepare(p, view):
         p.click("button[type=submit]")
         p.wait_for_selector("svg.panel")
         p.select_option("#quality", "all")
-        p.wait_for_timeout(800)
+        p.wait_for_selector("svg.panel")
     if view == "series":
         p.select_option("#product", BUOY)
         p.select_option("#variable", "air_pressure")
@@ -60,6 +66,8 @@ def prepare(p, view):
         p.fill("#platform", "SYN-A001")
         p.click("button[type=submit]")
         p.wait_for_selector(".dlcard")
+    TIMINGS.append({"view": view, "width": p.viewport_size["width"], "open_s": round(opened, 2), "action_s": round(time.monotonic() - t1, 2)})
+    p.wait_for_timeout(800 if view == "profile" else 0)
     if p.viewport_size["width"] < 760:
         p.evaluate("document.querySelector('details.panel-filters')?.removeAttribute('open')")      # and the picture shows what a phone user sees first
     p.evaluate("window.scrollTo(0, 0)")
@@ -111,7 +119,11 @@ def main() -> int:
                         print("wrote", name, flush=True)
                     ctx.close()
             b.close()
-        return 0
+        import json
+        (ROOT / "reports/phase5_view_timings.json").write_text(json.dumps(TIMINGS, indent=1))
+        slow = [t for t in TIMINGS if max(t["open_s"], t["action_s"]) > 3.0]
+        print("slowest view step: %.2f s; over 3 s: %s" % (max(max(t["open_s"], t["action_s"]) for t in TIMINGS), slow or "none"))
+        return 1 if slow else 0
     finally:
         proc.terminate()
         try:

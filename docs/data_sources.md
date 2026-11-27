@@ -39,9 +39,9 @@ earlier keys, plus `expect = detect | not_covered`). Only `tests/score_realistic
 | density inversion | 9 | detected |
 | position on land / swapped latitude and longitude | 7 | detected |
 | duplicate, forward-jump and backwards timestamps | 9 | detected |
-| stuck value (8 runs), salinity drift (2 floats), pressure offset (1 float), sensor drift (1 buoy) | 12 | **not covered**: the QC framework has no test for them. Reported, not counted as misses |
+| stuck value (8 runs), salinity drift (2 floats), pressure offset (1 float), sensor drift (1 buoy) | 12 | detected since qc_config 0.3.0 (`stuck_value`, `salinity_drift`, `pressure_offset`, `sea_temperature_drift`). A drift is flagged only once it exceeds its threshold, so not every drifted profile is flagged |
 
-Side effects are honest, not hidden: one bad position stretches the dataset footprint on the map (it is computed from positions as delivered), and a bad timestamp makes its neighbours fail the monotonic test.
+Side effects are honest, not hidden: the map footprint now leaves out positions flagged 3 or 4 (the count is shown), and a bad timestamp makes its neighbours fail the monotonic test.
 
 ## Regenerate and check
 
@@ -54,4 +54,4 @@ python3 tests/dash_stack.py --port 18080  # the demo stack now loads data/realis
 
 ## Known effects of the larger set on the dashboard
 
-The access API refuses a request longer than 366 days (`max_time_span_days`) or more than 5000 rows (`max_rows_subset`), so with two years the Profile, Series and Explore views need a From/To range, and the SST view a small box. The views show the API's own message. This is by design; nothing in the API or the UI was changed for the new data.
+The access API refuses a request longer than 366 days (`max_time_span_days`) or more than 5000 rows (`max_rows_subset`). Neither limit was raised. The Profile view opens on the latest 90 days and says so; the SST view opens on a 4 x 4 degree box, shows what a box costs before asking, and refuses one that is too big. Series and Explore still need a From/To range and show the API's own message.

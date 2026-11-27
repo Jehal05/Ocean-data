@@ -379,10 +379,11 @@ export function groupedPage(entries, page, size = 50) {
   return { page: at, pages, total: sorted.length, first: items.length ? (at - 1) * size + 1 : 0, last: (at - 1) * size + items.length, groups };
 }
 
-// One line of the picker: id and record, time, position, and how many flagged values the listed levels hold.
+// One line of the picker. The platform id is the group heading above it, so the line (record, date and time, position, flagged values) fits a phone.
 export function entryLabel(p) {
   const n = p.flagged || 0;
-  return `${p.platform_id} #${p.source_record}  ${p.time}  (${fmt(p.latitude, 4)}, ${fmt(p.longitude, 4)})  ${n} flagged value${n === 1 ? "" : "s"}`;
+  const t = String(p.time).replace("T", " ").replace(/:\d\dZ$/, "Z");
+  return `#${p.source_record}  ${t}  (${Number(p.latitude).toFixed(2)}, ${Number(p.longitude).toFixed(2)})  ${n} flagged`;
 }
 
 // What the note under the dates says: the default sentence, or the range that was chosen with the limit repeated.
