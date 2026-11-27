@@ -23,6 +23,7 @@ const ctx = {
     }
     return limitCache;
   },
+  limitsNow: () => limitCache || {},
   isSynthetic: (key) => (datasetIndex ? datasetIndex.get(key) === true : false),
   setSynthetic(flag) {
     document.getElementById("synthetic").textContent = flag ? "The data shown here is synthetic: it was made for testing and is not real ocean data." : "";

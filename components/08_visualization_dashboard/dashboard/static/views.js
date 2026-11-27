@@ -1,7 +1,7 @@
 // The five views. They show what the API returns: no smoothing, no filling. A missing value is a gap, never a zero.
 import { download, get } from "./api.js";
 import {
-  bandRuns, baseVariables, boxParam, brushRange, captionLine, cellReadout, citation, colour, columnsOf, extent, flagInfo, footprintNote, fmt, gapSpans, isNum, isoDay, linear, lonSpans,
+  bandRuns, baseVariables, boxCentre, cornerBox, defaultSstBox, sstEstimate, squareBoxAround, defaultRange, filterPlatform, groupedPage, entryLabel, pickerEntries, rangeLimitText, rangeNote, LIMIT_DAYS, boxParam, brushRange, captionLine, cellReadout, citation, colour, columnsOf, extent, flagInfo, footprintNote, fmt, gapSpans, isNum, isoDay, linear, lonSpans,
   monthRange, months, nearestIndex, nextIndex, niceAxis, notices, oneProfile, openLinks, parseBox, plusSeconds, pointReadout, profileList, runs, shortSha, timeAxis, utc,
 } from "./logic.js";
 import { clear, h, marker, path, s } from "./svg.js";
@@ -269,39 +269,93 @@ export async function profileView(root, ctx, params) {
   let list;
   try { list = (await datasetsOf(ctx, { dataset_type: "profile" })).items; } catch (e) { return msg.error(e); }
   if (!list.length) return root.append(empty("There are no published profile datasets.", "Ask an administrator to publish one, or open the Map to see what is available."));
+  const meta = (key) => list.find((d) => d.dataset_key === key) || list[0];
+  const rangeOf = (key) => defaultRange(meta(key).time_start, meta(key).time_end);
+  const key0 = params.get("key") || list[0].dataset_key;
+  const def0 = rangeOf(key0);
   const form = h("form", { class: "filters", novalidate: true },
-    field("Dataset", select("dataset", list.map((d) => [d.dataset_key, d.dataset_key]), params.get("key") || list[0].dataset_key)),
-    field("From", input("time_from", "", { type: "date" })), field("To", input("time_to", "", { type: "date" })),
+    field("Dataset", select("dataset", list.map((d) => [d.dataset_key, d.dataset_key]), key0)),
+    field("From", input("time_from", params.get("time_from") || def0?.from || "", { type: "date" })), field("To", input("time_to", params.get("time_to") || def0?.to || "", { type: "date" })),
+    h("p", { class: "hint", id: "range-note", role: "status" }),
     field("Platform", input("platform")), h("button", { type: "submit" }, "Find profiles"));
   const pick = h("div", { class: "filters pick" });
   const out = h("div", { class: "result" });
   layout(root, "Filters", h("div", {}, form, pick), out);
-  let profiles = [];
+  const PAGE = 50, API_PAGES = 5;                       // profiles per picker page; API pages fetched before "Load more"
+  let rows = [], entries = [], current = null, nextApi = null, pickPage = 1;
   let findSeq = 0, showSeq = 0;
+  const entryKey = (p) => `${p.platform_id}\u0000${p.source_record}`;
   async function find() {
     const mine = ++findSeq;
     showSeq++;
     msg.clear(); clear(pick); busy(out);
     const key = val("dataset");
-    ctx.setSynthetic(list.find((d) => d.dataset_key === key)?.is_synthetic === true);
+    ctx.setSynthetic(meta(key).is_synthetic === true);
+    const def = rangeOf(key);
+    const from = val("time_from"), to = val("time_to");
+    document.getElementById("range-note").textContent = from || to ? rangeNote(from, to, def) : `No dates given: the whole dataset is requested. The access limit is ${LIMIT_DAYS} days per request.`;
+    const m = meta(key), dayOf = (t) => (Number.isFinite(Date.parse(t)) ? isoDay(Date.parse(t)) : "");
+    const tooLong = rangeLimitText(from || dayOf(m.time_start), to || dayOf(m.time_end));          // an empty end means the dataset's own end
+    if (tooLong) { clear(out); msg.error(new Error(tooLong)); return; }
     try {
-      const r = await get(`/datasets/${encodeURIComponent(key)}/subset`, { depth_max: 6, page_size: ctx.pageSize, time_from: val("time_from"), time_to: val("time_to"), platform: val("platform") });
+      rows = []; nextApi = 1;
+      await loadRows(key, from, to, API_PAGES, mine);
       if (mine !== findSeq) return;
-      msg.notes(notices(r));
-      profiles = profileList(r.rows);
-      if (!profiles.length) { clear(out); out.append(empty("No profiles match these filters.", "Widen the dates or clear the platform, then press Find profiles.")); return; }
-      const sel = select("profile", profiles.map((p, i) => [String(i), `${p.platform_id} #${p.source_record}  ${p.time}  (${fmt(p.latitude, 4)}, ${fmt(p.longitude, 4)})`]), "0");
-      const q = select("quality", [["good", "good values only (flags 1, 2)"], ["all", "all values with their flags"]], "good");
-      sel.addEventListener("change", show);
-      q.addEventListener("change", show);
-      pick.append(h("p", { class: "count" }, `${profiles.length} profile${profiles.length === 1 ? "" : "s"} listed`), field("Profile", sel), field("Quality", q));
+      entries = pickerEntries(rows); current = null; pickPage = 1;
+      if (!entries.length) { clear(out); out.append(empty("No profiles match these filters.", "Widen the dates or clear the platform, then press Find profiles.")); return; }
+      current = entries.slice().sort((a, b) => (a.platform_id < b.platform_id ? -1 : a.platform_id > b.platform_id ? 1 : a.time < b.time ? -1 : 1))[0];
+      buildPicker(key);
     } catch (e) { if (mine === findSeq) { clear(out); msg.error(e); } return; }
     if (mine === findSeq) await show();
+  }
+  // Fetches API pages (the API cuts a selection into pages of rows); stops after `limit` pages and remembers where it stopped.
+  async function loadRows(key, from, to, limit, mine) {
+    for (let n = 0; n < limit && nextApi; n++) {
+      const r = await get(`/datasets/${encodeURIComponent(key)}/subset`, { depth_max: 6, page_size: ctx.pageSize, page: nextApi, time_from: from, time_to: to, platform: val("platform") });
+      if (mine !== findSeq) return;
+      if (n === 0 && nextApi === 1) { msg.clear(); msg.notes(notices({ ...r, truncated: false })); }
+      rows = rows.concat(r.rows);
+      nextApi = r.truncated && r.next_page ? r.next_page : null;
+    }
+  }
+  function buildPicker(key) {
+    clear(pick);
+    const q = select("quality", [["good", "good values only (flags 1, 2)"], ["all", "all values with their flags"]], "good");
+    q.addEventListener("change", show);
+    const filter = input("platform_filter", "", { type: "search", "aria-describedby": "pick-status", "aria-controls": "profile" });
+    const sel = h("select", { id: "profile", name: "profile", size: 8, "aria-describedby": "pick-status", class: "profilelist" });
+    const status = h("p", { class: "hint", id: "pick-status", role: "status", "aria-live": "polite" });
+    const prev = h("button", { type: "button", id: "pick-prev", "aria-label": "Previous 50 profiles" }, "Previous"), next = h("button", { type: "button", id: "pick-next", "aria-label": "Next 50 profiles" }, "Next");
+    const count = h("p", { class: "count" });
+    const more = h("div", { class: "morerows" });
+    const fill = () => {
+      const shown = filterPlatform(entries, filter.value);
+      const pg = groupedPage(shown, pickPage, PAGE);
+      pickPage = pg.page;
+      clear(sel);
+      for (const g of pg.groups) sel.append(h("optgroup", { label: `${g.platform_id} (${g.items.length} on this page)` }, g.items.map((p) => h("option", { value: String(entries.indexOf(p)), ...(current && entryKey(p) === entryKey(current) ? { selected: true } : {}) }, entryLabel(p)))));
+      count.textContent = `${entries.length} profile${entries.length === 1 ? "" : "s"} listed`;
+      status.textContent = shown.length ? `Page ${pg.page} of ${pg.pages}: profiles ${pg.first} to ${pg.last} of ${pg.total}${filter.value.trim() ? ` matching "${filter.value.trim()}"` : ""}. Flagged values count flags 3 and 4 in the top 6 m.` : `No platform id contains "${filter.value.trim()}".`;
+      prev.disabled = pg.page <= 1; next.disabled = pg.page >= pg.pages;
+      clear(more);
+      if (nextApi) {
+        const b = h("button", { type: "button", id: "load-more" }, "Load more profiles");
+        b.addEventListener("click", async () => { const mine = findSeq; b.disabled = true; try { await loadRows(key, val("time_from"), val("time_to"), API_PAGES, mine); entries = pickerEntries(rows); fill(); } catch (e) { msg.error(e); } });
+        more.append(h("p", { class: "notice", role: "status" }, `Only the first ${rows.length} rows of this range are listed; there are more.`), b);
+      }
+    };
+    filter.addEventListener("input", () => { pickPage = 1; fill(); });
+    prev.addEventListener("click", () => { pickPage -= 1; fill(); sel.focus(); });
+    next.addEventListener("click", () => { pickPage += 1; fill(); sel.focus(); });
+    sel.addEventListener("change", () => { current = entries[Number(sel.value)]; show(); });
+    fill();
+    pick.append(count, more, field("Find a platform (type part of its id)", filter), field("Profile", sel), status, h("div", { class: "pager" }, prev, next), field("Quality", q));
   }
   async function show() {
     const mine = ++showSeq;
     msg.clear(); busy(out);
-    const p = profiles[Number(val("profile"))];
+    const p = current;
+    if (!p) { clear(out); return; }
     const key = val("dataset");
     try {
       const r = await get(`/datasets/${encodeURIComponent(key)}/subset`, { platform: p.platform_id, time_from: p.time, time_to: plusSeconds(p.time, 1), quality: val("quality"), page_size: ctx.pageSize });
@@ -327,6 +381,7 @@ export async function profileView(root, ctx, params) {
     } catch (e) { if (mine === showSeq) { clear(out); msg.error(e); } }
   }
   form.addEventListener("submit", (e) => { e.preventDefault(); find(); });
+  document.getElementById("dataset").addEventListener("change", () => { const d = rangeOf(val("dataset")); document.getElementById("time_from").value = d?.from || ""; document.getElementById("time_to").value = d?.to || ""; find(); });
   await find();
 }
 
@@ -539,7 +594,9 @@ export async function sstView(root, ctx, params) {
   const form = h("form", { class: "filters", novalidate: true },
     field("Product", select("product", list.map((p) => [p.product_key, p.product_key]), p0.product_key)),
     field("Month", select("month", monthList.map((m) => [m, m]), "")),
-    field("Box west,south,east,north", input("bbox", `${p0.lon_min},${p0.lat_min},${Math.min(p0.lon_max, p0.lon_min + 3)},${Math.min(p0.lat_max, p0.lat_min + 3)}`)),
+    field("Box west,south,east,north", input("bbox", params.get("bbox") || defaultSstBox(p0), { "aria-describedby": "cell-estimate" })),
+    h("p", { class: "hint", id: "cell-estimate", role: "status" }),
+    h("p", { class: "buttons" }, h("button", { type: "button", id: "small-box" }, "Use a 4\u00d74\u00b0 box here")),
     h("label", { class: "check" }, h("input", { type: "checkbox", id: "allow_stale" }), " read a stale product anyway"), h("button", { type: "submit" }, "Show month"));
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const slider = h("input", { type: "range", id: "month_slider", min: 0, max: Math.max(0, monthList.length - 1), value: 0 });
@@ -549,8 +606,17 @@ export async function sstView(root, ctx, params) {
   const controls = h("div", { class: "monthbox" }, h("label", { for: "month_slider" }, "Month"), slider, monthText, play, playNote);
   const out = h("div", { class: "result" });
   layout(root, "Filters", form, h("div", {}, controls, out));
-  let seq = 0;
+  let seq = 0, step = 0.25, untouched = !params.get("bbox");           // untouched: the box is still the one the view chose
+  const sayCorner = "The centre of the extent holds no cells in this month, so the box was moved to its south-west corner.";                              // the grid step is read from the first map drawn; 0.25 until then
   const sel = document.getElementById("month");
+  const estimate = () => {
+    const lim = ctx.limitsNow();
+    const e = sstEstimate(parseBox(val("bbox")), step, 1, Math.min(ctx.maxSeriesRows, lim.max_rows_subset || Infinity), lim.max_rows_subset || Infinity);
+    const note = document.getElementById("cell-estimate");
+    note.textContent = e ? e.text : "";
+    note.classList.toggle("error", e !== null && !e.ok);
+    return e;
+  };
   const setMonth = (i) => { sel.selectedIndex = i; slider.value = String(i); monthText.textContent = monthList[i] || ""; };
   async function show() {
     const mine = ++seq;
@@ -561,11 +627,21 @@ export async function sstView(root, ctx, params) {
     if (box.error) { clear(out); return msg.error(new Error(box.error)); }
     if (!range) { clear(out); return msg.error(new Error("choose a month")); }
     ctx.setSynthetic(ctx.isSynthetic(p.dataset_key));
+    const est = estimate();
+    if (est && !est.ok) { stopPlay(); play.textContent = "Play"; clear(out); return msg.error(new Error(est.text)); }          // nothing is requested and nothing is drawn
     try {
       const q = { bbox: boxParam(box), time_from: range[0], time_to: range[1], page_size: ctx.pageSize, allow_stale: document.getElementById("allow_stale").checked ? "true" : "" };
       const page = (n) => get(`/products/${encodeURIComponent(p.product_key)}/subset`, { ...q, page: n });
       const r = await page(1);
       if (mine !== seq) return;
+      if (!r.rows.length && untouched && p.lon_min <= p.lon_max && val("bbox") !== cornerBox(p)) {       // our own default is empty: try the corner once, and say so
+        untouched = false;
+        document.getElementById("bbox").value = cornerBox(p);
+        msg.clear();
+        await show();
+        if (mine + 1 === seq) msg.notes([sayCorner]);
+        return;
+      }
       msg.notes(notices(r));
       let rows = r.rows, resp = r;
       while (resp.truncated && rows.length < ctx.maxSeriesRows) {
@@ -575,12 +651,20 @@ export async function sstView(root, ctx, params) {
       }
       clear(out);
       if (resp.truncated) out.append(h("p", { class: "notice", role: "status" }, `Only the first ${rows.length} of ${r.n_rows_selected} cells are drawn. Use a smaller box.`));
-      drawGrid(out, rows, r, p.variables[0], prov(r, p, val("month")));
+      step = drawGrid(out, rows, r, p.variables[0], prov(r, p, val("month"))) || step;
+      estimate();
     } catch (e) { if (mine === seq) { clear(out); msg.error(e); } }
   }
   const prov = (r, p, month) => provenance(r, `Monthly mean sea surface temperature, ${month}`, p.product_key, ctx.isSynthetic(p.dataset_key));
   document.getElementById("product").addEventListener("change", () => navigate("sst", val("product")));
   sel.addEventListener("change", () => setMonth(sel.selectedIndex));
+  document.getElementById("bbox").addEventListener("input", () => { untouched = false; estimate(); });
+  document.getElementById("small-box").addEventListener("click", () => {
+    const b = parseBox(val("bbox")), c = b.error ? { lon: (p0.lon_min + p0.lon_max) / 2, lat: (p0.lat_min + p0.lat_max) / 2 } : boxCentre(b);
+    untouched = false;
+    document.getElementById("bbox").value = p0.lon_min > p0.lon_max ? defaultSstBox(p0) : squareBoxAround(c.lon, c.lat, p0);
+    estimate();
+  });
   slider.addEventListener("input", () => setMonth(Number(slider.value)));
   slider.addEventListener("change", show);
   play.addEventListener("click", () => {
@@ -594,6 +678,7 @@ export async function sstView(root, ctx, params) {
     }, PLAY_MS);
   });
   form.addEventListener("submit", (e) => { e.preventDefault(); show(); });
+  estimate();
   if (sel.options.length) { setMonth(0); await show(); }
 }
 
@@ -601,7 +686,7 @@ function navigate(view, key) { location.hash = `#/${view}?key=${encodeURICompone
 
 function drawGrid(out, rows, r, v, prov) {
   const lons = [...new Set(rows.map((x) => x.longitude))].sort((a, b) => a - b), lats = [...new Set(rows.map((x) => x.latitude))].sort((a, b) => a - b);
-  if (!lons.length) return out.append(empty("No cells in this box and month.", "Choose another month or a larger box, then press Show month."));
+  if (!lons.length) { out.append(empty("No cells in this box and month.", "Choose another month or a larger box, then press Show month.")); return null; }
   const stepOf = (a) => (a.length > 1 ? Math.min(...a.slice(1).map((t, i) => t - a[i])) : 0.25);      // the grid step is read from the data
   const dx = stepOf(lons), dy = stepOf(lats);
   const vals = rows.map((x) => x[v]), ve = extent(vals) || [0, 1];
@@ -641,6 +726,7 @@ function drawGrid(out, rows, r, v, prov) {
   });
   out.append(svg, readout, colourBar(ve, r.units[v] || ""), prov, h("p", { class: "hint" }, "A cell with too few observations has no value and stays empty (outlined)."),
     tableBlock("Grid cells", ["latitude", "longitude", v, `${v}_n_obs`].filter((c) => r.columns.includes(c)), rows, r.units));
+  return dx;                                              // the grid step in degrees, which the box estimate then uses
 }
 
 function colourBar([lo, hi], unit) {

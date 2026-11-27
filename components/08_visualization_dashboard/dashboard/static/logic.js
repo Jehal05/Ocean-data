@@ -309,3 +309,138 @@ export function footprintNote(d) {
   const n = Number(d.excluded_positions);
   return Number.isFinite(n) && n > 0 ? `Footprint excludes ${n} flagged position${n === 1 ? "" : "s"}.` : "";
 }
+
+// ---- Profile view: default range and a picker that scales ---------------------------------------------------------
+const DEFAULT_DAYS = 90;        // what the Profile view asks for when it opens
+export const LIMIT_DAYS = 366;         // max_time_span_days of the access API; the view says so, it never raises it
+const DAY_MS = 86400000;
+const dayMs = (text) => (/^\d{4}-\d{2}-\d{2}$/.test(String(text)) ? Date.parse(`${text}T00:00:00Z`) : NaN);
+
+// The latest `days` days of a dataset's own time extent, as dates. A dataset shorter than that is shown whole.
+export function defaultRange(timeStart, timeEnd, days = DEFAULT_DAYS) {
+  const end = Date.parse(timeEnd);
+  if (!Number.isFinite(end)) return null;
+  const last = Math.floor(end / DAY_MS) * DAY_MS;
+  const start = Date.parse(timeStart);
+  const first = Number.isFinite(start) ? Math.floor(start / DAY_MS) * DAY_MS : last - (days - 1) * DAY_MS;
+  const from = Math.max(first, last - (days - 1) * DAY_MS);
+  return { from: isoDay(from), to: isoDay(last), days: Math.round((last - from) / DAY_MS) + 1, clipped: from > first };
+}
+
+// Days a date range covers, both ends included (a date alone means the whole day); null if either end is not a date.
+function rangeDays(from, to) {
+  const a = dayMs(from), b = dayMs(to);
+  return Number.isNaN(a) || Number.isNaN(b) || b < a ? null : Math.round((b - a) / DAY_MS) + 1;
+}
+
+function rangeSentence(range) {
+  if (!range) return "";
+  return range.clipped
+    ? `Showing the latest ${range.days} days. The access limit is ${LIMIT_DAYS} days per request.`
+    : `Showing the whole dataset (${range.days} day${range.days === 1 ? "" : "s"}). The access limit is ${LIMIT_DAYS} days per request.`;
+}
+
+// The sentence that stops a request before it is sent, or "" when the range is inside the limit.
+export function rangeLimitText(from, to) {
+  const n = rangeDays(from, to);
+  return n !== null && n > LIMIT_DAYS ? `That range is ${n} days. The access limit is ${LIMIT_DAYS} days per request; shorten the range.` : "";
+}
+
+// profileList plus the number of flagged values (flag 3 or 4 in any *_qc column) among the rows listed for each profile.
+export function pickerEntries(rows) {
+  const list = profileList(rows);
+  const flagged = new Map();
+  for (const r of rows) {
+    let n = 0;
+    for (const [k, v] of Object.entries(r)) if (k.endsWith("_qc") && k !== "position_qc" && k !== "time_qc" && (v === 3 || v === 4)) n += 1;
+    const k = `${r.platform_id}\u0000${r.source_record}`;
+    flagged.set(k, (flagged.get(k) || 0) + n);
+  }
+  return list.map((p) => ({ ...p, flagged: flagged.get(`${p.platform_id}\u0000${p.source_record}`) || 0 }));
+}
+
+// Type-ahead on the platform id: every entry whose id contains the text, case ignored. Nothing typed: everything.
+export function filterPlatform(entries, text) {
+  const t = String(text || "").trim().toLowerCase();
+  return t ? entries.filter((p) => String(p.platform_id).toLowerCase().includes(t)) : entries;
+}
+
+// Entries grouped by platform (platforms in name order, each platform's profiles in time order), then cut into pages.
+export function groupedPage(entries, page, size = 50) {
+  const sorted = [...entries].sort((a, b) => (a.platform_id < b.platform_id ? -1 : a.platform_id > b.platform_id ? 1 : a.time < b.time ? -1 : a.time > b.time ? 1 : a.source_record - b.source_record));
+  const pages = Math.max(1, Math.ceil(sorted.length / size));
+  const at = Math.min(pages, Math.max(1, page));
+  const items = sorted.slice((at - 1) * size, at * size);
+  const groups = [];
+  for (const p of items) {
+    if (!groups.length || groups[groups.length - 1].platform_id !== p.platform_id) groups.push({ platform_id: p.platform_id, items: [] });
+    groups[groups.length - 1].items.push(p);
+  }
+  return { page: at, pages, total: sorted.length, first: items.length ? (at - 1) * size + 1 : 0, last: (at - 1) * size + items.length, groups };
+}
+
+// One line of the picker: id and record, time, position, and how many flagged values the listed levels hold.
+export function entryLabel(p) {
+  const n = p.flagged || 0;
+  return `${p.platform_id} #${p.source_record}  ${p.time}  (${fmt(p.latitude, 4)}, ${fmt(p.longitude, 4)})  ${n} flagged value${n === 1 ? "" : "s"}`;
+}
+
+// What the note under the dates says: the default sentence, or the range that was chosen with the limit repeated.
+export function rangeNote(from, to, def) {
+  if (def && from === def.from && to === def.to) return rangeSentence(def);
+  const n = rangeDays(from, to);
+  return n === null ? "" : `Showing ${from} to ${to} (${n} day${n === 1 ? "" : "s"}). The access limit is ${LIMIT_DAYS} days per request.`;
+}
+
+// ---- SST view: what a box costs before the request is sent ---------------------------------------------------------
+const SST_BOX_DEGREES = 4;                 // the default box, and the one "Use a 4x4 box" offers
+
+// Grid cells a box can hold at a given step (degrees): the cell centres that fit across and up, counting both edges. An upper bound.
+function cellsIn(box, step) {
+  if (!box || box.error || !(step > 0)) return null;
+  const width = box.wraps ? box.east + 360 - box.west : box.east - box.west;
+  const nx = Math.floor(width / step + 1e-9) + 1, ny = Math.floor((box.north - box.south) / step + 1e-9) + 1;
+  return { nx, ny, cells: nx * ny };
+}
+
+// The check that runs before a month is requested. `months` is how many months the request covers (the view asks for one at a time).
+export function sstEstimate(box, step, months, drawCap, apiCap) {
+  const c = cellsIn(box, step);
+  if (!c) return null;
+  const rows = c.cells * months;
+  const ok = c.cells <= drawCap && rows <= apiCap;
+  const text = ok
+    ? `This box holds up to ${c.nx} × ${c.ny} = ${c.cells} cells. For ${months} month at a time that is ${rows} rows; the view draws at most ${drawCap} cells and the access limit is ${apiCap} rows per request.`
+    : `This box holds about ${c.cells} cells (${c.nx} × ${c.ny}) for ${months} month, ${rows} rows. The view draws at most ${drawCap} cells and the access limit is ${apiCap} rows per request, so nothing was requested. Use a smaller box.`;
+  return { ...c, months, rows, ok, text };
+}
+
+// A square box of `size` degrees centred on (lon, lat), moved (never shrunk) to stay inside the extent; a smaller extent gives the whole extent.
+export function squareBoxAround(lon, lat, ext, size = SST_BOX_DEGREES) {
+  const fit = (c, lo, hi) => (hi - lo <= size ? [lo, hi] : [Math.min(Math.max(c - size / 2, lo), hi - size), Math.min(Math.max(c - size / 2, lo), hi - size) + size]);
+  const [w, e] = fit(lon, ext.lon_min, ext.lon_max), [s, n] = fit(lat, ext.lat_min, ext.lat_max);
+  return `${w},${s},${e},${n}`;
+}
+
+// The centre of a parsed box (a box that crosses 180 has its centre on the far side of the line).
+export function boxCentre(box) {
+  const e = box.wraps ? box.east + 360 : box.east;
+  const lon = (box.west + e) / 2;
+  return { lon: lon > 180 ? lon - 360 : lon, lat: (box.south + box.north) / 2 };
+}
+
+// The box the SST view opens on: 4 x 4 degrees at the centre of the product's extent. An extent that crosses 180 (lon_min > lon_max), or one with
+// a missing edge, gets a 4-degree-wide strip from its south-west corner instead, so the box always lies inside the data.
+export function defaultSstBox(ext) {
+  const ok = [ext.lat_min, ext.lat_max, ext.lon_min, ext.lon_max].every(isNum);
+  if (!ok) return "";
+  if (ext.lon_min > ext.lon_max) {
+    const e = ext.lon_min + SST_BOX_DEGREES;
+    return `${ext.lon_min},${ext.lat_min},${e > 180 ? e - 360 : e},${Math.min(ext.lat_max, ext.lat_min + SST_BOX_DEGREES)}`;
+  }
+  return squareBoxAround((ext.lon_min + ext.lon_max) / 2, (ext.lat_min + ext.lat_max) / 2, ext);
+}
+
+// The fallback when the centre of an extent holds no cells (an extent is a plain min and max, so a product can have gaps inside it):
+// 4 degrees from the south-west corner, which is where the data starts.
+export const cornerBox = (ext) => `${ext.lon_min},${ext.lat_min},${Math.min(ext.lon_max, ext.lon_min + SST_BOX_DEGREES)},${Math.min(ext.lat_max, ext.lat_min + SST_BOX_DEGREES)}`;

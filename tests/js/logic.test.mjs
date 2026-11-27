@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  bandRuns, baseVariables, boxParam, brushRange, captionLine, cellReadout, columnsOf, citation, gapSpans, isoDay, nearestIndex, nextIndex, openLinks, pointReadout, shortSha, themeIsDark, themeNext, colour, dispositionName, errorText, extent, flagInfo, footprintNote, fmt, lonSpans, monthRange, months, niceAxis,
+  bandRuns, baseVariables, boxParam, brushRange, captionLine, cellReadout, columnsOf, citation, gapSpans, isoDay, nearestIndex, nextIndex, openLinks, pointReadout, shortSha, themeIsDark, themeNext, colour, dispositionName, errorText, extent, flagInfo, footprintNote, fmt, cornerBox, defaultSstBox, sstEstimate, squareBoxAround, boxCentre, defaultRange, rangeLimitText, rangeNote, pickerEntries, filterPlatform, groupedPage, entryLabel, lonSpans, monthRange, months, niceAxis,
   notices, oneProfile, parseBox, plusSeconds, profileList, query, runs, timeAxis, utc,
 } from "../../components/08_visualization_dashboard/dashboard/static/logic.js";
 
@@ -276,4 +276,98 @@ test("footprint note: says how many flagged positions the footprint leaves out, 
   assert.equal(footprintNote({ excluded_positions: 0 }), "");
   assert.equal(footprintNote({}), "");
   assert.equal(footprintNote({ excluded_positions: null }), "");
+});
+
+test("default range: the latest 90 days of the dataset's own extent, or all of a shorter dataset", () => {
+  // end 2025-12-31 12:00: 90 days ending on that day begin on 2025-10-03 (Oct 29 + Nov 30 + Dec 31 = 90: Oct 3..31 is 29 days)
+  assert.deepEqual(defaultRange("2024-01-01T00:00:00Z", "2025-12-31T12:00:00Z"), { from: "2025-10-03", to: "2025-12-31", days: 90, clipped: true });
+  assert.deepEqual(defaultRange("2025-12-01T06:00:00Z", "2025-12-31T12:00:00Z"), { from: "2025-12-01", to: "2025-12-31", days: 31, clipped: false });
+  assert.deepEqual(defaultRange("2025-10-03T00:00:00Z", "2025-12-31T00:00:00Z"), { from: "2025-10-03", to: "2025-12-31", days: 90, clipped: false });   // exactly 90 days: whole dataset
+  assert.equal(defaultRange("2025-01-01T00:00:00Z", null), null);
+  const d90 = defaultRange("2024-01-01T00:00:00Z", "2025-12-31T12:00:00Z");
+  assert.equal(rangeNote(d90.from, d90.to, d90), "Showing the latest 90 days. The access limit is 366 days per request.");
+  const d1 = defaultRange("2025-12-31T01:00:00Z", "2025-12-31T12:00:00Z");
+  assert.equal(rangeNote(d1.from, d1.to, d1), "Showing the whole dataset (1 day). The access limit is 366 days per request.");
+});
+
+test("range days count both ends; a range over the limit is named before any request", () => {
+  const days = (a, b) => rangeNote(a, b, null);
+  assert.equal(days("2025-01-01", "2025-01-01"), "Showing 2025-01-01 to 2025-01-01 (1 day). The access limit is 366 days per request.");
+  assert.match(days("2025-01-01", "2025-12-31"), /\(365 days\)/);
+  assert.match(days("2024-01-01", "2024-12-31"), /\(366 days\)/);                              // leap year: exactly the limit
+  assert.equal(days("2025-02-01", "2025-01-01"), "");                                           // the end before the start: no sentence
+  assert.equal(days("", "2025-01-01"), "");
+  assert.equal(rangeLimitText("2024-01-01", "2024-12-31"), "");
+  assert.equal(rangeLimitText("2024-01-01", "2025-01-01"), "That range is 367 days. The access limit is 366 days per request; shorten the range.");
+  assert.equal(rangeLimitText("2025-02-01", "2025-01-01"), "");
+  assert.equal(rangeNote("2025-03-01", "2025-03-10", { from: "2025-01-01", to: "2025-03-31" }), "Showing 2025-03-01 to 2025-03-10 (10 days). The access limit is 366 days per request.");
+});
+
+test("picker: flagged values counted per profile, type-ahead, grouped by platform, 50 per page", () => {
+  const rows = [
+    { platform_id: "B2", source_record: 0, time: "2025-01-02T00:00:00Z", latitude: 1, longitude: 2, temperature_qc: 1, salinity_qc: 4, position_qc: 4 },
+    { platform_id: "B2", source_record: 0, time: "2025-01-02T00:00:00Z", latitude: 1, longitude: 2, temperature_qc: 3, salinity_qc: 1 },
+    { platform_id: "A1", source_record: 5, time: "2025-01-03T00:00:00Z", latitude: 3, longitude: 4, temperature_qc: 1, salinity_qc: 2 },
+  ];
+  const e = pickerEntries(rows);
+  assert.deepEqual(e.map((p) => [p.platform_id, p.flagged]), [["B2", 2], ["A1", 0]]);                 // flags 3 and 4 in value columns only: 4 + 3 = 2 values; position_qc is not a value
+  assert.equal(entryLabel(e[0]), "B2 #0  2025-01-02T00:00:00Z  (1, 2)  2 flagged values");
+  assert.equal(entryLabel(e[1]).endsWith("0 flagged values"), true);
+  assert.deepEqual(filterPlatform(e, "b").map((p) => p.platform_id), ["B2"]);
+  assert.equal(filterPlatform(e, "  ").length, 2);
+  assert.equal(filterPlatform(e, "zz").length, 0);
+  const many = Array.from({ length: 120 }, (_, i) => ({ platform_id: `P${String(i % 3)}`, source_record: i, time: `2025-01-01T00:${String(i % 60).padStart(2, "0")}:00Z`, flagged: 0 }));
+  const p1 = groupedPage(many, 1, 50), p3 = groupedPage(many, 3, 50), p9 = groupedPage(many, 9, 50);
+  assert.deepEqual([p1.pages, p1.total, p1.first, p1.last], [3, 120, 1, 50]);
+  assert.deepEqual([p3.page, p3.first, p3.last], [3, 101, 120]);
+  assert.equal(p9.page, 3);                                                                              // past the end: the last page
+  assert.deepEqual(p1.groups.map((g) => [g.platform_id, g.items.length]), [["P0", 40], ["P1", 10]]);       // 40 profiles of P0, then the first 10 of P1: grouped, not interleaved
+  assert.deepEqual(groupedPage([], 1, 50), { page: 1, pages: 1, total: 0, first: 0, last: 0, groups: [] });
+});
+
+test("SST box estimate: cells counted from the grid step, checked against both limits before any request", () => {
+  const box = (w, so, e, n) => parseBox(`${w},${so},${e},${n}`);
+  // 3 degrees at 0.25: centres at 0, 0.25 ... 3 = 13 across and 13 up
+  const cells = (b, step) => { const e = sstEstimate(b, step, 1, 1e9, 1e9); return e && { nx: e.nx, ny: e.ny, cells: e.cells }; };
+  assert.deepEqual(cells(box(50, -5, 53, -2), 0.25), { nx: 13, ny: 13, cells: 169 });
+  assert.deepEqual(cells(box(50, -5, 54, -1), 0.25), { nx: 17, ny: 17, cells: 289 });
+  assert.deepEqual(cells(box(10, 0, 10, 0), 0.25), { nx: 1, ny: 1, cells: 1 });
+  assert.deepEqual(cells(box(170, 0, -170, 4), 1), { nx: 21, ny: 5, cells: 105 });                      // crosses 180: 20 degrees wide
+  assert.equal(cells(parseBox("1,2,3"), 0.25), null);
+  assert.equal(cells(box(0, 0, 1, 1), 0), null);
+  const ok = sstEstimate(box(50, -5, 54, -1), 0.25, 1, 2000, 5000);
+  assert.equal(ok.ok, true); assert.equal(ok.rows, 289);
+  assert.match(ok.text, /up to 17 \u00d7 17 = 289 cells.*289 rows.*at most 2000 cells.*5000 rows per request/);
+  // 20 x 20 degrees = 81 x 81 = 6561 cells: over both the drawing cap (2000) and the access limit (5000)
+  const big = sstEstimate(box(50, 0, 70, 20), 0.25, 1, 2000, 5000);
+  assert.equal(big.ok, false); assert.equal(big.cells, 6561);
+  assert.match(big.text, /nothing was requested/);
+  // 40 x 40 cells = 1681 cells... 10 x 10 degrees = 41 x 41 = 1681: fine; 12 x 12 = 49 x 49 = 2401: over the drawing cap but under the access limit
+  assert.equal(sstEstimate(box(0, 0, 10, 10), 0.25, 1, 2000, 5000).ok, true);
+  assert.equal(sstEstimate(box(0, 0, 12, 12), 0.25, 1, 2000, 5000).ok, false);
+  assert.equal(sstEstimate(box(0, 0, 12, 12), 0.25, 1, 5000, 5000).ok, true);                          // only the access limit
+  assert.equal(sstEstimate(box(0, 0, 12, 12), 0.25, 3, 5000, 5000).ok, false);                         // three months: 7203 rows
+});
+
+test("SST small box: 4 x 4 degrees, moved to stay inside the extent, never shrunk", () => {
+  const ext = { lon_min: 50, lon_max: 100, lat_min: -5, lat_max: 25 };
+  assert.equal(squareBoxAround(75, 10, ext), "73,8,77,12");
+  assert.equal(squareBoxAround(50, -5, ext), "50,-5,54,-1");                                           // a corner: shifted inside
+  assert.equal(squareBoxAround(100, 25, ext), "96,21,100,25");
+  assert.equal(squareBoxAround(75, 10, { lon_min: 70, lon_max: 72, lat_min: 0, lat_max: 30 }), "70,8,72,12");   // narrower than 4: the whole width
+  assert.deepEqual(boxCentre(parseBox("50,-5,54,-1")), { lon: 52, lat: -3 });
+  assert.deepEqual(boxCentre(parseBox("178,0,-178,4")), { lon: 180, lat: 2 });
+});
+
+test("SST default box: 4 x 4 at the centre of the extent; a strip from the corner when the extent crosses 180 or has a missing edge", () => {
+  assert.equal(defaultSstBox({ lon_min: 50, lon_max: 100, lat_min: -5, lat_max: 25 }), "73,8,77,12");
+  assert.equal(defaultSstBox({ lon_min: 170, lon_max: -170, lat_min: 0, lat_max: 10 }), "170,0,174,4");
+  assert.equal(defaultSstBox({ lon_min: 178, lon_max: -170, lat_min: 0, lat_max: 2 }), "178,0,-178,2");
+  assert.equal(defaultSstBox({ lon_min: 60, lon_max: null, lat_min: 0, lat_max: 10 }), "");
+});
+
+test("SST corner box: 4 degrees from the south-west corner, cut off at the extent", () => {
+  assert.equal(cornerBox({ lon_min: 50, lon_max: 100, lat_min: -5, lat_max: 25 }), "50,-5,54,-1");
+  assert.equal(cornerBox({ lon_min: -179, lon_max: 179, lat_min: 10, lat_max: 10.25 }), "-179,10,-175,10.25");
+  assert.equal(cornerBox({ lon_min: 60, lon_max: 62, lat_min: 8, lat_max: 24 }), "60,8,62,12");
 });

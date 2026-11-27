@@ -33,6 +33,7 @@ QT = "components/03_qc_framework/scats_qc/tests.py"
 QC = "components/03_qc_framework/scats_qc/qc_config.yaml"
 ENG = "components/03_qc_framework/scats_qc/engine.py"
 FP = "tests/unit/test_footprint.py"
+PB = "tests/integration/test_profile_sst_realistic_browser.py"
 
 # (name, file, old text (must occur once), new text, guarding tests: pytest ids, or "node")
 MUTATIONS = [
@@ -197,6 +198,20 @@ MUTATIONS = [
     ("footprint: the number left out is recorded", ENG, 'ds.attrs["geospatial_excluded_positions"] = excluded', 'ds.attrs["geospatial_excluded_positions"] = 0',
      [f"{FP}::test_flagged_positions_do_not_stretch_the_footprint"]),
     ("footprint note on the map card says how many", f"{S}/logic.js", "`Footprint excludes ${n} flagged position${n === 1 ? \"\" : \"s\"}.`", "\"\"", [NODE]),
+    ("profile: default range is the latest 90 days", f"{S}/logic.js", "const from = Math.max(first, last - (days - 1) * DAY_MS);", "const from = first;", [NODE]),
+    ("profile: the 366-day limit is named before a request", f"{S}/logic.js", "return n !== null && n > LIMIT_DAYS ?", "return n !== null && n > LIMIT_DAYS + 100000 ?", [NODE]),
+    ("profile: the dates are filled in when the view opens", f"{S}/views.js", 'input("time_from", params.get("time_from") || def0?.from || "", { type: "date" })', 'input("time_from", params.get("time_from") || "", { type: "date" })',
+     [f"{PB}::test_profile_opens_without_a_413_on_the_latest_90_days_and_says_so"]),
+    ("profile: the picker type-ahead filters by platform id", f"{S}/logic.js", "return t ? entries.filter((p) => String(p.platform_id).toLowerCase().includes(t)) : entries;", "return entries;", [NODE]),
+    ("profile: the picker is cut into pages of 50", f"{S}/logic.js", "const items = sorted.slice((at - 1) * size, at * size);", "const items = sorted;", [NODE]),
+    ("profile: the picker counts flag 3 as well as flag 4", f"{S}/logic.js", "(v === 3 || v === 4)) n += 1;", "v === 4) n += 1;", [NODE]),
+    ("profile: Next moves the list on", f"{S}/views.js", "next.addEventListener(\"click\", () => { pickPage += 1; fill(); sel.focus(); });", "next.addEventListener(\"click\", () => { fill(); sel.focus(); });", [f"{PB}::test_previous_and_next_move_by_50_and_work_from_the_keyboard"]),
+    ("sst: a box over a limit is refused before the request", f"{S}/logic.js", "const ok = c.cells <= drawCap && rows <= apiCap;", "const ok = true;", [NODE, "tests/integration/test_dashboard_browser.py::test_sst_names_a_box_over_the_limit_before_asking_the_api"]),
+    ("sst: cells are counted from both edges", f"{S}/logic.js", "const nx = Math.floor(width / step + 1e-9) + 1, ny = Math.floor((box.north - box.south) / step + 1e-9) + 1;", "const nx = Math.floor(width / step + 1e-9), ny = Math.floor((box.north - box.south) / step + 1e-9);", [NODE]),
+    ("sst: the small box stays inside the extent", f"{S}/logic.js", "[Math.min(Math.max(c - size / 2, lo), hi - size), Math.min(Math.max(c - size / 2, lo), hi - size) + size]", "[c - size / 2, c + size / 2]", [NODE]),
+    ("sst: the view stops asking when the box is over a limit", f"{S}/views.js", "if (est && !est.ok) {", "if (false) {", ["tests/integration/test_dashboard_browser.py::test_sst_names_a_box_over_the_limit_before_asking_the_api"]),
+    ("sst: Play stops when the box is too big", f"{S}/views.js", "if (est && !est.ok) { stopPlay(); play.textContent = \"Play\"; clear(out);", "if (est && !est.ok) { clear(out);", [f"{PB}::test_play_stops_when_the_box_is_too_big"]),
+    ("sst: an empty default box moves to the corner and says so", f"{S}/views.js", "if (mine + 1 === seq) msg.notes([sayCorner]);", "", ["tests/integration/test_dashboard_browser.py::test_sst_moves_an_empty_default_box_to_the_corner_and_says_so"]),
     ("QC stuck_value: a run must reach min_run", QT, 'if b - a >= lim["min_run"]:\n                            for k in range(a + 1, b):\n                                res.findings.append(self.finding(cfg, name, (i, k)', 'if b - a >= 1:\n                            for k in range(a + 1, b):\n                                res.findings.append(self.finding(cfg, name, (i, k)', [f"{QN}::test_a_mixed_layer_of_identical_rounded_values_shorter_than_the_limit_is_not_stuck"]),
     ("QC stuck_value: a gap in time ends a run", QT, "gap[1:] = np.diff(t[m]) > spec[\"timeseries\"][\"max_gap_hours\"]", "gap[1:] = False", [f"{QN}::test_identical_values_either_side_of_a_gap_in_time_are_not_one_run"]),
     ("QC stuck_value: a run of fill values is not stuck", QT, "        if np.isfinite(values[i]):\n            while j < n and np.isfinite(values[j]) and values[j] == values[i] and not (breaks is not None and breaks[j]):",

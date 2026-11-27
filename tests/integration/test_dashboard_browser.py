@@ -398,6 +398,10 @@ def test_sst_shows_a_cell_for_every_grid_point_and_the_cell_values_are_the_produ
     pg.login()
     p = pg.go("sst?key=sst_monthly_mean__sst_synthetic_0p25deg_2025q1", "#month").page
     p.wait_for_selector("svg.chart rect.cell")
+    assert p.input_value("#bbox") == "65.5,14,69.5,18" and p.locator("svg.chart rect.cell").count() == 289      # Phase 5 fixes: opens on 4 x 4 degrees at the centre of the extent (17 x 17 cells), no longer on a corner
+    p.fill("#bbox", "60,8,63,11")
+    p.click("button[type=submit]")
+    until(p, "document.querySelectorAll('svg.chart rect.cell').length === 169")
     assert p.locator("svg.chart rect.cell").count() == 169                   # the box 60,8,63,11 at 0.25 degrees: 13 x 13
     p.click("main .tableblock button")
     rows = table_rows(p, ".tableblock table")
@@ -416,14 +420,39 @@ def test_sst_shows_a_cell_for_every_grid_point_and_the_cell_values_are_the_produ
 
 def test_sst_too_large_a_box_shows_the_api_refusal_not_a_blank_chart(pg):
     pg.login()
-    sql("UPDATE api_limit SET value = 100 WHERE name = 'max_rows_subset'", fetch=False)
     p = pg.go("sst?key=sst_monthly_mean__sst_synthetic_0p25deg_2025q1", "#month").page
-    p.fill("#bbox", "60,8,75,24")
+    p.wait_for_selector("svg.chart rect.cell")
+    sql("UPDATE api_limit SET value = 100 WHERE name = 'max_rows_subset'", fetch=False)      # changed after the page read its limits: the page cannot know, the server refuses
+    p.fill("#bbox", "60,8,63,11")                                                            # 169 cells: inside what the page believes (5000 rows)
     p.click("button[type=submit]")
     p.wait_for_selector(".messages .error")
     text = p.inner_text(".messages .error")
     assert text.startswith("Too much data requested (HTTP 413)") and "max_rows_subset = 100" in text
     assert p.locator("svg.chart rect.cell").count() == 0
+
+
+def test_sst_moves_an_empty_default_box_to_the_corner_and_says_so(pg):
+    """The antimeridian product's extent is -179..179 (a plain min and max), so the centre box holds no cells; the corner does."""
+    pg.login()
+    p = pg.go("sst?key=sst_monthly_mean__antimeridian", "#month").page
+    until(p, "document.querySelectorAll('svg.chart rect.cell').length > 0")
+    assert p.input_value("#bbox") == "-179,10,-175,10.25"
+    assert "The centre of the extent holds no cells in this month, so the box was moved to its south-west corner." in p.inner_text(".messages")
+    assert p.locator("svg.chart rect.cell").count() == 2                     # cells at 10.0 and 10.25 N, -179 E: the grid is 2 x 2 around the date line, one column inside the box
+
+
+def test_sst_names_a_box_over_the_limit_before_asking_the_api(pg):
+    """Phase 5 fixes: the page knows the limits and the grid step, so it says what the box costs and sends nothing."""
+    sql("UPDATE api_limit SET value = 100 WHERE name = 'max_rows_subset'", fetch=False)     # before the page loads: the page reads its limits when the session starts
+    pg.login()
+    key = "sst_monthly_mean__sst_synthetic_0p25deg_2025q1"
+    p = pg.go("sst?key=" + key, "#month").page
+    p.wait_for_selector(".messages .error")                                                  # even the default 289-cell box is over a limit of 100
+    p.fill("#bbox", "60,8,75,24")
+    p.click("button[type=submit]")
+    text = p.inner_text(".messages .error")
+    assert text.startswith("This box holds about 3965 cells (61 \u00d7 65) for 1 month, 3965 rows.") and "5000" not in text and "limit is 100 rows per request" in text and "draws at most 100 cells" in text, text
+    assert p.locator("svg.chart rect.cell").count() == 0 and not _count_subset_requests(pg, key)
 
 
 def _count_subset_requests(pg, key):
@@ -439,17 +468,14 @@ def test_sst_stops_at_the_row_cap_says_so_and_asks_for_no_more_pages(pg):
     total = first["n_rows_selected"]
     limits = {l['name']: l['value'] for l in p.evaluate("fetch('/limits', {credentials: 'same-origin'}).then(r => r.json())")['limits']}
     assert 2000 < total < limits["max_rows_subset"], (total, limits)                  # over the drawing cap, under the API's own limit
-    page_size = min(200, limits["page_size_max"])
     before = len(_count_subset_requests(pg, key))
     p.fill("#bbox", "60,8,75,24")
     p.click("button[type=submit]")
-    p.wait_for_selector("svg.chart rect.cell")
-    drawn = p.locator("svg.chart rect.cell").count()
-    notice = [t for t in p.locator(".result p.notice").all_inner_texts() if t.startswith("Only the first")]
-    assert notice == [f"Only the first {drawn} of {total} cells are drawn. Use a smaller box."], notice
-    assert p.locator("svg.chart.bar rect.plot").count() == 1                              # the colour scale has a frame, so its pale end is seen
-    assert drawn == -(-2000 // page_size) * page_size and drawn < total               # whole pages up to the cap: 2000 with a page of 200
-    assert len(_count_subset_requests(pg, key)) - before == -(-2000 // page_size)      # exactly the pages needed to reach the cap, none after it
+    until(p, "document.querySelector('.messages .error')")
+    # Phase 5 fixes: the page no longer draws half a grid. It knows the cap (2000 cells) and the step, says so, and asks the API for nothing.
+    assert "3965 cells" in p.inner_text(".messages .error") and "at most 2000 cells" in p.inner_text(".messages .error")
+    assert p.locator("svg.chart rect.cell").count() == 0
+    assert len(_count_subset_requests(pg, key)) == before
 
 
 def test_series_stops_at_the_row_cap_says_so_and_asks_for_no_more_pages(pg):
